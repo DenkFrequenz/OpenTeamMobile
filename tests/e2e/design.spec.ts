@@ -13,16 +13,21 @@ async function enter(page: Page) {
   await expect(page.locator(".workspace-hero")).toBeVisible();
 }
 async function fits(page: Page) {
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth + 1,
-    ),
-  ).toBe(true);
-  expect(
-    await page
-      .locator(".app-shell")
-      .evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
-  ).toBe(true);
+  const layout = await page.evaluate(() => {
+    const shell = document.querySelector(".app-shell")!;
+    return {
+      viewport: innerWidth,
+      document: document.documentElement.scrollWidth,
+      shell: shell.clientWidth,
+      content: shell.scrollWidth,
+    };
+  });
+  expect(layout.document, "Page fits the viewport").toBeLessThanOrEqual(
+    layout.viewport + 1,
+  );
+  expect(layout.content, "App content fits the shell").toBeLessThanOrEqual(
+    layout.shell + 1,
+  );
 }
 test.beforeEach(async ({ request }) => {
   await request.post(fixture + "/__test/reset");
@@ -241,6 +246,16 @@ test("Alle Hauptansichten passen auf kleine Displays und bleiben mit großer Sch
   ]) {
     await page.getByRole("button", { name, exact: true }).click();
     await fits(page);
+    const clippedLabels = await page
+      .locator(".bottom-nav .nav-label")
+      .evaluateAll((labels) =>
+        labels
+          .filter((label) => label.scrollWidth > label.clientWidth + 1)
+          .map((label) => label.textContent),
+      );
+    expect(clippedLabels, "Navigation labels remain fully readable").toEqual(
+      [],
+    );
     const overflow = await page
       .locator(".app-main")
       .evaluate((root) =>

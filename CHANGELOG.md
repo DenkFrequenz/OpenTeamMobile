@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.0 Build 5
+
+* Navigation labels remain readable on narrow displays with large text.
+* Each navigation button reserves room for its label before sharing the remaining width.
+* Browser checks verify that navigation labels are not clipped.
+* Automated web and Android checks use supported Linux and Android SDK packages.
+
 ## 1.0
 
 First release of Open Team Mobile by DenkFrequenz.

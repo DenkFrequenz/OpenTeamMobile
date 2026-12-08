@@ -5,7 +5,7 @@
 <h1 align="center">Open Team Mobile</h1>
 <p align="center"><strong>Your OpenTeam server, on Android.</strong><br>Version 1.0 · By DenkFrequenz</p>
 <p align="center">
-  <a href="https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0">Download APK</a> ·
+  <a href="https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0-build5">Download APK</a> ·
   <a href="#getting-started">Get started</a> ·
   <a href="https://github.com/DenkFrequenz/OpenTeamMobile/issues">Help and feedback</a>
 </p>
@@ -28,7 +28,7 @@ Some features, including the shared vault and model fallback settings, require t
 ## Getting started
 
 1. **Prepare your server.** Install OpenTeam on your own Linux server using the [official instructions](https://openteam.so/docs). Enable authentication and use a valid HTTPS certificate. Read the [compatibility guide](server-extension/README.md) before choosing a server version.
-2. **Install the app.** Download `OpenTeamMobile1.0.apk` from the [1.0 release](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0). Android 8 or later and a current Android System WebView are required. If Android asks, allow installation for the app used to open the APK.
+2. **Install the app.** Download `OpenTeamMobile1.0.apk` from the [1.0 release](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0-build5). Android 8 or later and a current Android System WebView are required. If Android asks, allow installation for the app used to open the APK.
 3. **Follow the setup assistant.** Start with the welcome screen, choose your language, acknowledge the project and privacy information, prepare your server and enter your server address and account details.
 4. **Connect your existing workspace.** Models, providers and settings are loaded from your server. Setup does not replace them or ask you to configure your provider keys again.
 5. **Start a conversation.** Open an existing chat or create your first agent. You can manage additional services later in Settings.

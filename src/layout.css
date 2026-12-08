@@ -1,4 +1,12 @@
 /* Shared page structure. The six visual themes continue to own colors and imagery. */
+/* Reserve space for each navigation label before sharing the remaining width. */
+@media (max-width: 959px) {
+  .bottom-nav button {
+    flex: 1 0 auto;
+    min-width: 44px;
+    padding-inline: 4px;
+  }
+}
 /* Privacy: aligned information rows and a separate, clearly scoped action. */
 .privacy-settings > .sheet-body {
   display: grid;
