@@ -1,0 +1,18 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { checkPublic,root } from './check-public.mjs';
+await checkPublic();
+const status=execFileSync('git',['status','--porcelain','--untracked-files=all'],{cwd:root,encoding:'utf8'});
+if(status.trim())throw new Error('Commit the reviewed public source before packaging. The worktree must be clean.');
+const {version,displayVersion}=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8'));
+if(!/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?$/.test(version))throw new Error('Invalid version');
+await fs.mkdir(path.join(root,'releases'),{recursive:true});
+if(!/^\d+\.\d+(?:\.\d+)?$/.test(displayVersion))throw new Error('Invalid display version');
+const name=`OpenTeamMobile${displayVersion}Source.zip`;
+const output=path.join(root,'releases',name);
+execFileSync('git',['archive','--format=zip',`--prefix=OpenTeamMobile/`,`--output=${output}`,'HEAD'],{cwd:root});
+const digest=createHash('sha256').update(await fs.readFile(output)).digest('hex');
+await fs.writeFile(output+'.sha256',`${digest}  ${name}\n`);
+console.log(`Created releases/${name}\nSHA-256: ${digest}`);

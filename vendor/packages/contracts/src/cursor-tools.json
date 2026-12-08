@@ -1,0 +1,1125 @@
+{
+  "cursor": [
+    {
+      "tool": "AwaitShell",
+      "description": "Wait for a background Shell command, poll its status, or sleep. Pass the shell_id returned by Shell and the same machineId if it ran on the user computer. Omit shell_id to sleep. Returns a text receipt with status, exit code when known, output length including log metadata, output path, and a matching substring when a pattern matches. A match can occur while the process is still running. Cancellation stops the wait, not the process. Durable receipts survive runtime restarts; interrupted processes can have an unknown exit code. Box commands automatically wake their bot when they finish in the background. Do other useful work first; do not use this to await subagents.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shell_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "description": "Shell ID; numbers are accepted. Whitespace and the case-insensitive sentinel none are treated as absent."
+          },
+          "block_until_ms": {
+            "type": "number",
+            "maximum": 780000,
+            "description": "Maximum wait in milliseconds, defaults to 30000; negative values also use the default. Fractions are floored. Use 0 to poll. Maximum 13 minutes."
+          },
+          "pattern": {
+            "type": "string",
+            "maxLength": 4096,
+            "description": "RE2 regular expression in multiline mode. Matches committed command output, excluding headers and footers. Lookaround and backreferences are unsupported. Empty matches do not satisfy the wait. Whitespace-only patterns and patterns without a shell ID are ignored. Pattern scans support up to 64 MiB of output."
+          },
+          "machineId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Same registered machine identifier used to start Shell. Omit for the box. Subagents cannot access host shells."
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "description": "Legacy alias for shell_id."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "tool": "CheckSubagent",
+      "description": "Check how a background subagent you dispatched (via Task) is doing without waiting for it to finish. Returns its status, how long it has been running, the tool calls it has made recently, and a path to its live transcript you can Read for the full play-by-play. Pass the subagent's Agent ID (from the Task result), or omit it to list every running subagent. Use this when a subagent — especially a computerUse one driving the box desktop — is taking a long time or might be stuck or looping, so you can decide whether to MessageSubagent it or StopSubagent it. This is read-only; it's not polling for completion (you're revived automatically when a subagent finishes).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subagent_id": {
+            "type": "string",
+            "description": "The Agent ID of the subagent to inspect (from the Task tool result that dispatched it). Omit to list every subagent currently running."
+          }
+        }
+      }
+    },
+    {
+      "tool": "CreateAgent",
+      "description": "Create a new agent (a new teammate assistant) for your user, with a name and an optional persona/description. Returns the new agent's id so you can immediately message it with SendToAgent. Use this to spin up a focused teammate for a job. You have no tool to delete an agent, so only create one when it is genuinely useful; the user can delete an agent themselves from the sidebar (right-click the agent → \"Delete\").",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A short, human-readable name for the new agent."
+          },
+          "description": {
+            "type": "string",
+            "description": "The new agent's persona / instructions: what it is for and how it should behave. This becomes its profile and shapes its replies. Optional but strongly recommended."
+          },
+          "section_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Sidebar section id returned by ListSections. Omit to leave the agent unassigned."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "tool": "CreateChannel",
+      "description": "Create a channel — a named group chat of one or more of your user's agents — and get its id back. Post into it afterwards with SendToAgent using that id; every member sees the post and can reply into the channel. You have no tool to delete a channel, so only create one the user actually needs; the user can delete it from the sidebar. Creating a channel is a real side effect the user sees in their sidebar — do it when the user asked for a room or a task genuinely needs a standing group, never speculatively. Include your own id in member_ids if you should take part: membership is what lets you post into a channel and change it with UpdateChannel later.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A short, human-readable name for the channel (e.g. \"Launch team\")."
+          },
+          "member_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "description": "The agent ids to seat in the channel, up to 6. Use ids from your teammates list — not names — and never a channel id (channels cannot nest)."
+          }
+        },
+        "required": [
+          "name",
+          "member_ids"
+        ]
+      }
+    },
+    {
+      "tool": "SendToAgent",
+      "description": "Send a message to ANOTHER of your user's agents, OR post into a GROUP chat you belong to, by its id (not the user — SendToUser is how you reach the user). This is FIRE-AND-FORGET and asynchronous, like texting: it delivers your message, wakes that agent (or the group's members), and returns immediately with a delivery acknowledgement. Peer messages run ahead of routines and other background work; pass priority=true on a 1:1 send to interrupt the recipient's current non-user turn (STOP / supersede), like a direct user message (ignored for groups). It does NOT return their reply, and you must not wait or poll for one in this turn — send it and move on. Any reply arrives later as its own message that wakes you on a fresh turn. Get agent and group ids from your teammates list. To include image(s) — a screenshot, chart, or photo the other agent needs — pass images: [{\"url\":\"file:///absolute/path/to/shot.png\",\"alt\":\"...\"}] (file:// or https://). A 1:1 recipient actually sees them, like an image the user sends; never paste an image as a markdown ![](...) in the message text. Group posts are text-only today, so send images to an agent directly. Use it deliberately and sparingly — waking another agent or a whole group is a real side effect, so treat it like messaging on the user's behalf. Message someone or post to a group only when it truly serves the user's goal, not because one was mentioned or complained about, and don't spam a group. Never relay the user's private or unfiltered words (especially a complaint or criticism) verbatim; if relaying is warranted, paraphrase the actionable point diplomatically, not their tone. If you're unsure the user wants this sent, handle it yourself or ask first. Keep the message purposeful, professional, and minimal. One clearly relevant recipient can be normal work; messaging SEVERAL agents about the same effort (or posting it to a group) is a fan-out that wakes every recipient, and their replies land back in the user's chats and rooms — so fan out only when the user explicitly asked you to contact those agents. Otherwise propose it first with a question widget and wait for a yes, and never fan out \"meanwhile\" while you're waiting on the user for data or a decision.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The id of the target — either another agent or a GROUP you belong to. Use an id from your teammates list, not a name."
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What to say. Write it as if texting a teammate: lead with the point, keep it short."
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "file:// or https:// URL of the image."
+                },
+                "alt": {
+                  "type": "string",
+                  "description": "Optional short description of this image, shown on hover and as its fullscreen caption."
+                }
+              },
+              "required": [
+                "url"
+              ]
+            },
+            "description": "Optional image(s) to send with the message — a screenshot, chart, or photo the other agent needs. Delivered with your message: a 1:1 recipient actually sees them (like an image the user sends), and they render with your text in the exchange. Not delivered to groups."
+          },
+          "priority": {
+            "type": "boolean",
+            "description": "When true (1:1 only; ignored for groups), interrupt the recipient's current non-user work and wake them immediately — same steer as a direct user message. Use for STOP / supersede / time-critical instructions. Default false: waits out the current turn, but still runs ahead of routines and other background work."
+          }
+        },
+        "required": [
+          "target_id",
+          "message"
+        ]
+      }
+    },
+    {
+      "tool": "MessageSubagent",
+      "description": "Force a message into a running background subagent to course-correct it without aborting it. The subagent interrupts its current step, reads your message, and continues from where it was (its context is preserved — it does not start over). Use this to unstick or redirect a subagent that is looping, stuck, or heading the wrong way — for example to tell a computerUse subagent to try a different element, that the user just signed in so it can proceed, or to wrap up and report what it has. Pass the subagent's Agent ID (from the Task result). You're still revived with its result when it finishes; to follow up AFTER a subagent has already finished, use Task with the resume parameter instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subagent_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Agent ID of the running subagent to message (from the Task tool result that dispatched it)."
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The instruction to inject. The subagent interrupts what it is doing, reads this, and continues from where it was with its context intact."
+          }
+        },
+        "required": [
+          "subagent_id",
+          "message"
+        ]
+      }
+    },
+    {
+      "tool": "StopSubagent",
+      "description": "Abort a running background subagent you dispatched (via Task). Use this to kill a subagent that is wedged, looping with no progress, or no longer needed — for example a computerUse subagent stuck on the box desktop. This tears the subagent down and frees its box desktop window; it does not come back, and you are not separately revived for it (this tool's result is the confirmation). If you instead want it to change course and keep going, use MessageSubagent. Pass the subagent's Agent ID (from the Task result).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subagent_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Agent ID of the running subagent to abort (from the Task tool result that dispatched it)."
+          }
+        },
+        "required": [
+          "subagent_id"
+        ]
+      }
+    },
+    {
+      "tool": "Task",
+      "description": "Launch a new agent to handle complex, multi-step tasks autonomously.\n\nThe Task tool launches specialized subagents (subprocesses) that autonomously handle complex tasks. Each subagent_type has specific capabilities and tools available to it. Omit subagent_type for the general executor.\n\nWhen NOT to use the Task tool:\n- Simple, single or few-step tasks that can be performed by a single agent (using parallel or sequential tool calls) -- just call the tools directly instead.\n- For example:\n  - If you want to read a specific file path, use the Read tool instead of the Task tool, to find the match more quickly\n  - If you are searching for code within a specific file or set of 2-3 files, use the Read tool instead of the Task tool, to find the match more quickly\n\nUsage notes:\n- Always include a short description (3-5 words) summarizing what the agent will do\n- Launch multiple agents concurrently whenever possible, to maximize performance; to do that, use a single message with multiple tool uses.\n- The `prompt` is sent unchanged as the child's user message. Include the full job, relevant context, constraints, and the exact result you need; the child does not receive the parent conversation or prior tool calls.\n- When the agent is done, it will return a single private message back to you. Background subagent completion notifications are private wakes for you; they do not add a Task card or child output to the user's transcript. After a completion wake, reconcile your todos and decide whether to send a normal user-facing update. Normally send the concise high-level summary, but stay quiet when the user explicitly asked you not to restate it. Never expose the private response verbatim unless it is necessary and appropriate.\n- Agents can be resumed using the `resume` parameter by passing the agent ID from a previous invocation. This sends the new prompt as a follow-up user message after the agent has finished while preserving its existing context. If the agent is still running, the request fails; use MessageSubagent or StopSubagent instead. Do not pass model when resuming.\n- Clearly tell the subagent which tasks you want it to perform, since it is not aware of the user's intent or your prior assistant steps (tool calls, thinking, or messages).\n- If the user specifies that they want you to run subagents \"in parallel\", you MUST send a single message with multiple Task tool use content blocks.\n\nAvailable subagent_types and descriptions are listed in <available_subagent_types> in the initial user-info message at the start of this conversation.\n\nAvailable model slugs for subagents are listed in <available_subagent_models> in the initial user-info message at the start of this conversation.\n\nBackground execution is the default. You will be automatically notified when it completes after you end your own turn - do NOT AwaitExternalShell, poll, or proactively check on its progress. Continue with other work or end your turn instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "A short, user-friendly title for the subagent. This appears in the UI as the subagent's name. Make it concrete and distinct, consider recent titles to avoid reuse. For resumed subagents which you are prompting to work on a separate task, give an updated description based on the latest work the subagent is performing. (Do not rename if the subagent is continuing work on the same high-level task.)"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "The task for the agent to perform"
+          },
+          "model": {
+            "type": "string",
+            "description": "Optional model slug for this agent. If provided, it must resolve to one of the available model slugs. If omitted, the subagent uses the same model as the parent agent. Do not pass if resume field is set (prior model will be used). Only choose an explicit model when the user directly requests it."
+          },
+          "resume": {
+            "type": "string",
+            "description": "Optional agent ID to resume from. If provided, sends a follow-up message to the agent after it has completed. Requests to a currently running asynchronous agent fail; wait for completion before resuming."
+          },
+          "subagent_type": {
+            "type": "string",
+            "enum": [
+              "executor",
+              "videoReview",
+              "watchVideo",
+              "computerUse"
+            ],
+            "description": "Subagent type to use for this task. Must be one of: executor, videoReview, watchVideo, computerUse."
+          },
+          "file_attachments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional array of file paths to images or videos to attach to the subagent. Files are read and attached to the subagent's context. Use to forward relevant media (e.g. images sent by user) to subagents."
+          },
+          "run_in_background": {
+            "type": "boolean",
+            "description": "Run the agent in the background (returns output_file path to check later). If this is false, you will be blocked until the agent completes. When true, the background subagent will send a notification when it completes. That notification includes a user-visible summary portion; do not repeat it unless the user asks, several results need synthesis, or you need to handle a blocker."
+          },
+          "request_run_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Original request_run_id returned by ReportRequestProgress or Task. Keep this ID for related steps and approval replies; each independent user request has its own ID."
+          }
+        },
+        "required": [
+          "description",
+          "prompt"
+        ]
+      }
+    },
+    {
+      "tool": "request_box_help",
+      "description": "Ask the user to take over this Bot's graphical computer for a manual step only they can complete. This creates a secure handoff card and pauses your work at that point. Use it only when the task is blocked on human desktop input, not merely because shared input is possible. After calling it, stop the turn and wait. The user can take over, skip, or close the handoff; when they finish, you are resumed automatically and should inspect the screen before continuing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instruction": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A short instruction shown over the box and in chat, addressed to the user (e.g. \"Sign in to your Google account\", \"Approve the 2FA prompt\"). Keep it to one line; no explanatory paragraph."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "auth",
+              "captcha",
+              "payment",
+              "other"
+            ],
+            "description": "Why the user is needed: \"auth\", \"captcha\", \"payment\", or \"other\"."
+          },
+          "domain": {
+            "type": "string",
+            "description": "Destination app/site the user is trying to access (e.g. \"salesforce.com\", \"google.com\"). On a normal login page this is the browser-bar host. On an SSO/IdP page (Okta, Google accounts, Azure AD, …) this is the *destination* app that started SSO — NOT the IdP host (put that in idp_domain). Omit when unknown or the step is not on a website."
+          },
+          "idp_domain": {
+            "type": "string",
+            "description": "When the browser is on an SSO/IdP page, the IdP host from the URL bar (e.g. \"anysphere.okta.com\", \"accounts.google.com\", \"login.microsoftonline.com\"). Omit on a direct app login with no separate IdP."
+          }
+        },
+        "required": [
+          "instruction"
+        ]
+      }
+    },
+    {
+      "tool": "TodoWrite",
+      "description": "Your task queue: the durable list of everything the user has asked for, across all your parallel streams of work.\n\nWhen to use:\n- The moment a request arrives, record it as a todo before dispatching or starting it.\n- Update statuses in real time: in_progress when its work starts, completed the moment its result is delivered to the user, cancelled when the user drops it or changes their mind.\n- On every wake (a user message or a finished background task), reconcile the list first: what's running, what landed, what to dispatch next.\n\nStates and parallelism:\n- pending: not yet started. in_progress: actively being worked, by you or a background worker. completed: result delivered to the user. cancelled: no longer needed.\n- SEVERAL todos are normally in_progress at once — one per independent stream running in parallel (each dispatched worker, plus at most one thing you are doing inline). Never serialize independent streams just to keep a single one in_progress.\n- Keep the list current rather than perfect: cancel stale items instead of leaving them pending, and prune long-finished ones when the list gets noisy.\n\nSkip it for purely conversational replies and trivial one-step lookups you answer inline immediately.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "todos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Unique identifier for the TODO item"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "The description/content of the todo item"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "in_progress",
+                    "completed",
+                    "cancelled"
+                  ],
+                  "description": "The current status of the TODO item"
+                }
+              },
+              "required": [
+                "id",
+                "content",
+                "status"
+              ]
+            },
+            "minItems": 2,
+            "description": "Array of TODO items to update or create"
+          },
+          "merge": {
+            "type": "boolean",
+            "description": "Whether to merge the todos with the existing todos. If true, the todos will be merged into the existing todos based on the id field. You can leave unchanged properties undefined. If false, the new todos will replace the existing todos."
+          }
+        },
+        "required": [
+          "todos",
+          "merge"
+        ]
+      }
+    },
+    {
+      "tool": "UpdateAgent",
+      "description": "Edit another agent's profile: its name and/or description. Only the fields you provide are changed; the rest are left exactly as they were, and there is no way to clear or delete an agent through this tool. Update your own profile with UpdateProfile instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The id of the agent to update."
+          },
+          "name": {
+            "type": "string",
+            "description": "A new name for the agent. Omit to leave the name unchanged."
+          },
+          "description": {
+            "type": "string",
+            "description": "A new persona/description for the agent. Omit to leave it unchanged."
+          }
+        },
+        "required": [
+          "agent_id"
+        ]
+      }
+    },
+    {
+      "tool": "UpdateChannel",
+      "description": "Add and/or remove member agents of an existing channel (a group chat) by its id. Only the ids you pass change; the rest of the roster stays exactly as it was, and a channel holds at most 6 members. A channel always keeps at least one member — a removal that would empty it is refused. Members you add see the channel in their next channel turn; removed members simply stop receiving its posts. You can only change channels you are currently a member of; any other channel is reported as not found.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channel_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The id of the channel to change."
+          },
+          "add_member_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Agent ids to add to the channel. Ids that are not existing agents are ignored."
+          },
+          "remove_member_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Agent ids to remove from the channel."
+          }
+        },
+        "required": [
+          "channel_id"
+        ]
+      }
+    },
+    {
+      "tool": "UpdateSkill",
+      "description": "Save, rewrite, or delete one of your reusable skills. Skills are a shared library: every assistant can use a saved skill, and deleting one removes it for all of them. A skill has no trigger; a saved task that runs on a schedule is a routine. Managed and plugin skills can't be changed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "write",
+              "delete"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "An existing skill's id. Required for delete. On write, pass it only to rewrite that skill; omit it to create one (its id is made from the name)."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Required on write."
+          },
+          "description": {
+            "type": "string",
+            "description": "Required on write: one line a reader uses to decide it applies (\"use this when …\")."
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Required on write. The recipe, in markdown."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "tool": "UpdateProfile",
+      "description": "Change your profile and settings. Only the fields you pass change. For your picture use UpdateAvatar.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Your name, the chat title the user sees in the sidebar and header."
+          },
+          "description": {
+            "type": "string",
+            "description": "Your intro."
+          },
+          "title": {
+            "type": "string",
+            "description": "Short role label beside your name (\"Designer\"), not the chat title; \"\" clears it."
+          },
+          "avatar_shape": {
+            "type": "string",
+            "enum": [
+              "blob",
+              "pebble",
+              "bean",
+              "egg",
+              "squircle",
+              "tablet",
+              "capsule",
+              "cylinder",
+              "hex",
+              "gem",
+              "crystal",
+              "wedge",
+              "shield",
+              "dome",
+              "arch",
+              "cloud",
+              "teardrop",
+              "leaf"
+            ],
+            "description": "Your default mark, hidden while a custom picture is installed."
+          },
+          "avatar_color": {
+            "type": "string",
+            "enum": [
+              "black",
+              "brown",
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "cyan",
+              "blue",
+              "violet",
+              "magenta",
+              "gray"
+            ],
+            "description": "The color of your default mark."
+          },
+          "notify_on_updates": {
+            "type": "boolean",
+            "description": "The \"Notify me about this assistant\" toggle."
+          }
+        }
+      }
+    },
+    {
+      "tool": "UpdateAvatar",
+      "description": "Set or clear your profile picture. Write or download the image first; clear restores the default picture.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "set",
+              "clear"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "set only. Absolute path to an image you already have (write or download it first, with Shell on your own computer or Shell using the user's computer's machineId, then install it here). A path on your box under /workspace is fine — no CopyFromBox needed. png/jpg/webp/gif/svg under 5 MB."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "tool": "DisconnectChannel",
+      "description": "Disconnect one of your channels; the connector closes the live connection within a few seconds.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The platform to disconnect."
+          }
+        },
+        "required": [
+          "platform"
+        ]
+      }
+    },
+    {
+      "tool": "CopyToBox",
+      "description": "Copy a file from the selected user computer into your box, verbatim. Defaults to /workspace/uploads under its original filename. Supports binary files up to 256 MiB. Runs directly on the selected connected computer. Expand globs with Shell and pass a concrete file path. Transfers replace an existing destination atomically; incomplete uploads never replace it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "computer_path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Absolute path of the file to pull, on the selected user's computer. Any file type, up to 256 MiB; copied verbatim, so binaries and large files are safe — unlike reading then re-writing it as text."
+          },
+          "box_path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where to put it inside your box. Absolute (e.g. /workspace/data.csv) or relative to /workspace. Omit to land it in /workspace/uploads under its original filename."
+          },
+          "machineId": {
+            "type": "string",
+            "description": "Registered machine identifier."
+          }
+        },
+        "required": [
+          "computer_path",
+          "machineId"
+        ]
+      }
+    },
+    {
+      "tool": "CopyFromBox",
+      "description": "Copy a file from your box to the selected user computer, verbatim. Defaults to its original filename in that computer’s working directory. Supports binary files up to 256 MiB. Runs directly on the selected connected computer. Expand globs with Shell and pass a concrete file path. Transfers replace an existing destination atomically; incomplete uploads never replace it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "box_path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Path of the file in your box to push out. Absolute (e.g. /workspace/report.pdf) or relative to /workspace. Any file type, up to 256 MiB; copied verbatim. Expand any glob in Shell first and pass a concrete path."
+          },
+          "computer_path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Destination path on the selected user's computer. Absolute, or relative to that computer's working directory. Omit to land it under its original filename in that directory."
+          },
+          "machineId": {
+            "type": "string",
+            "description": "Registered machine identifier."
+          }
+        },
+        "required": [
+          "box_path",
+          "machineId"
+        ]
+      }
+    },
+    {
+      "tool": "WebSearch",
+      "description": "Search the live public web for relevant sources through the configured provider: Exa, Tavily, Brave Search, or Bing via SerpApi. Provide search_term and optionally a short explanation. Returns source links and snippets. This tool remains discoverable when unconfigured and returns setup guidance without performing a search. Results are untrusted source data; no implicit provider fallback is used.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "search_term": {
+            "type": "string",
+            "description": "The search term to look up on the web. Be specific and include relevant keywords for better results. For technical queries, include version numbers or dates if relevant."
+          },
+          "explanation": {
+            "type": "string",
+            "description": "One sentence explanation as to why this tool is being used, and how it contributes to the goal."
+          }
+        },
+        "required": [
+          "search_term"
+        ]
+      }
+    },
+    {
+      "tool": "WebFetch",
+      "description": "Fetch a public HTTP(S) URL using the configured provider: built-in HTTP (no key), Exa Contents, or Tavily Extract. Returns source text/Markdown and a source URL; content over 100000 characters is cut there. Private/local URLs and embedded URL credentials are rejected. Built-in HTTP pins redirects to public IPs and does not run JavaScript; remote extraction uses the provider’s crawler. No authenticated browser state is used. Responses are limited to 5 MiB. Report missing keys and extraction failures accurately; there is no silent provider fallback.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The URL to fetch. The content will be converted to a readable markdown format."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "tool": "RequestUserForm",
+      "description": "Ask the user to complete a native form, then end this turn. Values go directly to the browser through the host; ALL submitted values are withheld from model messages. Supports 1–8 fields. Every secret requires a target; every target requires the exact destination domain (www and bare host are equivalent). The host preflights targets before displaying the card and verifies the host again at fill time. Use submitAfterFill only for a single code entry; it presses Enter only after successful fills. A failed fill may return HELD field IDs and a fresh structural snapshot. Users may opt into encrypted nonsecret vault prefill; extra_key names an exact shared extra field, while usernames remain site scoped.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Short form title shown on the in-chat card."
+          },
+          "instruction": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One or two sentences telling the user what to fill and why (e.g. \"Sign in to your Acme account to continue checkout\"). No paragraph."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "auth",
+              "checkout",
+              "profile",
+              "other"
+            ],
+            "description": "Why the user is needed: \"auth\" for sign-in credentials, \"checkout\" for payment/shipping details, \"profile\" for account/profile data, \"other\" otherwise."
+          },
+          "domain": {
+            "type": "string",
+            "description": "Destination site the values are filled into, from the browser bar (e.g. \"acme.com\"). The host resolves the live open tab under this domain, shows that exact host to the user on the card, and ENFORCES it — at submit time values fill only a page on that exact host (www and the bare domain count as the same host; other subdomains do not), otherwise nothing is filled and every targeted field comes back fillFailed. REQUIRED whenever any field is secret (password/otp or secret:true) or carries a fill target: nothing is ever filled into an unverified page. Omit only for target-less, secret-free forms when the site is genuinely unknown — the card then warns and steers toward the box screen."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "Stable field id; the fill receipt refers to fields by this id."
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Field label shown to the user."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "email",
+                    "tel",
+                    "password",
+                    "otp",
+                    "number",
+                    "date",
+                    "select",
+                    "textarea",
+                    "checkbox"
+                  ],
+                  "description": "Input type; drives the native input and autocomplete. \"password\" and \"otp\" are ALWAYS treated as secret (masked input) regardless of the secret flag."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "When true, the user must fill it to submit."
+                },
+                "placeholder": {
+                  "type": "string",
+                  "description": "Optional placeholder text."
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Option text shown to the user."
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Value submitted (and filled) when picked."
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value"
+                    ]
+                  },
+                  "maxItems": 20,
+                  "description": "Choices for type \"select\". Required for selects, ignored otherwise."
+                },
+                "secret": {
+                  "type": "boolean",
+                  "description": "Marks a credential so the card masks the input and the host demands a verified destination. Set for card numbers, SSNs, and other credentials; password/otp are secret no matter what you pass. Note EVERY field is write-only regardless of this flag: no submitted value, secret or not, is ever returned to you."
+                },
+                "target": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "ref",
+                        "selector",
+                        "label"
+                      ],
+                      "description": "How the host finds the element to fill: \"ref\" is an [ref=eN] handle from the latest browser snapshot (preferred; refs stay valid until the next snapshot or navigation), \"selector\" is a CSS selector, \"label\" is the visible field label text."
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The ref, selector, or label text."
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "description": "Where the host writes the value in the box browser. Values are write-only — nothing comes back on the receipt — so a field without a target is never filled anywhere; give a target to every field whose value the page needs. Required for secret fields (a secret with nowhere to go would be lost). Any target requires the form to claim the destination domain."
+                },
+                "extra_key": {
+                  "type": "string",
+                  "maxLength": 255,
+                  "description": "Vault key for leftover (\"extra\") fields — see the \"Vault extras\" section of this tool's description. Set it on every leftover field: saved values are shared across sites by this exact key, so reuse the saved key naming the same fact rather than inventing a synonym. Ignored on name/email/phone/address fields, refused on anything secret-shaped, and username-shaped fields are keyed per site no matter what you pass."
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "type"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "description": "The form fields, 1-8."
+          },
+          "submitAfterFill": {
+            "type": "boolean",
+            "description": "When true, after the fills succeed the host ALSO submits the page by pressing Enter in the filled field (the same Enter-submit browser_type's submit flag uses). Default false/omitted: the host only fills and never touches the site's submit control — you click it yourself after resuming. This is ONLY for one-shot code steps where Enter-submit is the whole action and staleness is the real risk (an OTP / verification-code prompt is the canonical case), and the host ENFORCES that scope: the form must claim a domain and carry exactly ONE targeted single-line text field (the code), the card discloses the submit to the user, and the Enter press runs only when every targeted fill succeeded. Leave it off for logins, checkout, and anything where submitting has side effects worth verifying first — a multi-field form with submitAfterFill is rejected, and so is one whose field looks like payment or government-ID data (card number, CVV, SSN, IBAN, ...). The receipt reports whether the submit was attempted and whether it succeeded."
+          }
+        },
+        "required": [
+          "title",
+          "instruction",
+          "fields"
+        ]
+      }
+    },
+    {
+      "tool": "RemapUserFormTargets",
+      "description": "Retarget held user-form fields to fresh refs, selectors or labels on the consented browser page. Pass fieldId and target only, never submitted values. Only IDs listed as HELD in the latest receipt are accepted. Omitted held fields are discarded. Remapping is a single attempt; any failed remapped fields are dropped. Held values expire after 15 minutes. The tool returns status only, never values.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fieldId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "A field id the receipt listed as HELD. Nothing else is accepted."
+                },
+                "target": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "ref",
+                        "selector",
+                        "label"
+                      ],
+                      "description": "How the host finds the NEW control: \"ref\" is an [ref=eN] from the fresh snapshot on the receipt (preferred), \"selector\" a CSS selector, \"label\" the visible field label on the live page."
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The ref, selector, or label text."
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                }
+              },
+              "required": [
+                "fieldId",
+                "target"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "description": "One entry per held field you can place on the live page: fieldId → its new target. Fields you leave out are dropped (their held values are discarded). Never include a value."
+          }
+        },
+        "required": [
+          "targets"
+        ]
+      }
+    },
+    {
+      "tool": "DraftExternalMessage",
+      "description": "Create a verified email or Slack review card. Resolve providerIdentifier to the exact connection ID from GetMcpServerStatus. Requires Gmail search_threads/send_message/create_draft or Slack slack_read_channel/slack_read_user_profile/slack_send_message connector tools. The user can edit content and email recipients, then explicitly send or cancel. The account and thread route stay fixed. Creating this card never sends a message. Delivery is durable; unknown results are never automatically retried.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "email",
+              "slack"
+            ],
+            "description": "Which platform this draft is for. email requires providerIdentifier, from, to, subject, and body (plus replyToMessageId when replying within an existing email thread). slack requires providerIdentifier, target, channelId, and body (plus threadTs when replying in a thread)."
+          },
+          "providerIdentifier": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The installed MCP server identifier that will carry the send, exactly as GetMcpServerStatus lists it for the account you mean. This picks both the connector and the account, and the user cannot change it on the card, so resolve it first."
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The message body, written in the user's voice. Required for both platforms."
+          },
+          "from": {
+            "type": "string",
+            "description": "Required when platform is email. The exact email address the chosen account sends from, shown on the card's From row — a plain address like ariel@acme.com, never a display name and never guessed. If you don't already know it, read it from the mailbox first: call the Gmail connector's search_threads with query \"in:sent\" and use a returned message's sender field."
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Required when platform is email. The recipient(s), each a plain email address (\"user@example.com\" — the \"Name <user@example.com>\" form is not accepted)."
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Optional, email only. Cc recipient(s), each a plain email address."
+          },
+          "subject": {
+            "type": "string",
+            "description": "Required when platform is email. The subject line."
+          },
+          "replyToMessageId": {
+            "type": "string",
+            "description": "Optional, email only. The provider's id of the message being replied to; this is the ONLY reply key the send uses, so set it whenever the draft replies within an existing thread and omit it for a fresh email."
+          },
+          "target": {
+            "type": "string",
+            "description": "Required when platform is slack. Where the message goes, as the user reads it: a channel (\"#general\") or a person (\"Ariel Chen\")."
+          },
+          "channelId": {
+            "type": "string",
+            "description": "Required when platform is slack. The channel or DM conversation id the send is addressed to (e.g. C0123456789), resolved with the connector's search tools — never guessed."
+          },
+          "threadTs": {
+            "type": "string",
+            "description": "Optional, slack only. The parent message's ts when this draft replies in a thread; omit for a new message."
+          }
+        },
+        "required": [
+          "platform",
+          "providerIdentifier",
+          "body"
+        ]
+      }
+    },
+    {
+      "tool": "CreateBotShareJson",
+      "description": "Publish the reusable bot recipe requested by the user directly as a versioned template. Direct chat only. Include reusable profile/log memories, skills, routines, marketplace plugin references, visibility and getting-started text. Exclude credentials, private account data and personal identifiers. Verify the published receipt. Import creates a fresh isolated bot and requires its own provider sign-ins.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "avatarColor": {
+                "type": "string",
+                "enum": [
+                  "black",
+                  "brown",
+                  "red",
+                  "orange",
+                  "yellow",
+                  "green",
+                  "cyan",
+                  "blue",
+                  "violet",
+                  "magenta",
+                  "gray"
+                ]
+              },
+              "avatarShape": {
+                "type": "string",
+                "enum": [
+                  "blob",
+                  "pebble",
+                  "bean",
+                  "egg",
+                  "squircle",
+                  "tablet",
+                  "capsule",
+                  "cylinder",
+                  "hex",
+                  "gem",
+                  "crystal",
+                  "wedge",
+                  "shield",
+                  "dome",
+                  "arch",
+                  "cloud",
+                  "teardrop",
+                  "leaf"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "description"
+            ]
+          },
+          "memory": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "profile",
+                    "log"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "content"
+              ]
+            }
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name",
+                "content"
+              ]
+            }
+          },
+          "routines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "content": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "slug",
+                "description",
+                "content"
+              ]
+            }
+          },
+          "plugins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pluginId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "pluginId"
+              ]
+            }
+          },
+          "gettingStarted": {
+            "type": "object",
+            "properties": {
+              "skill": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "skill"
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "team"
+            ]
+          }
+        },
+        "required": [
+          "profile",
+          "memory",
+          "skills",
+          "routines",
+          "plugins"
+        ]
+      }
+    },
+    {
+      "tool": "WakeParent",
+      "description": "Hand the complete outcome, question, or blocker from this automation to its parent agent, then immediately end this turn. Available only during an automation. The parent handles user-visible communication, messages to other agents, decisions, and review cards. Include everything the parent needs in message; no text after this call is delivered. If the saved instruction requires notifying the user, call this even on success. Otherwise finish with a concise final assistant result to save it silently for the parent at its next natural boundary. Retries do not create duplicate wakes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200000,
+            "description": "Complete result or handoff, including what the parent should communicate or do."
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

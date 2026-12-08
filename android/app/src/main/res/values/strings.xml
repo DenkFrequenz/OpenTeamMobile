@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name" translatable="false">Open Team Mobile</string>
+    <string name="title_activity_main" translatable="false">Open Team Mobile</string>
+    <string name="package_name" translatable="false">de.openteam.mobile.publicapp</string>
+    <string name="custom_url_scheme" translatable="false">de.openteam.mobile.publicapp</string>
+    <string name="pdf_opening">PDF wird geöffnet …</string>
+    <string name="pdf_open_error">PDF kann nicht geöffnet werden. Ist sie passwortgeschützt?</string>
+    <string name="pdf_page_error">Seite konnte nicht geladen werden</string>
+    <string name="pdf_page_number" translatable="false">%1$d / %2$d</string>
+    <string name="pdf_saved">PDF gespeichert</string>
+    <string name="pdf_save_error">Die PDF konnte nicht gespeichert werden. Bitte Speicherort und freien Speicher prüfen.</string>
+</resources>

@@ -1,0 +1,20 @@
+[Unit]
+Description=OpenTeam computer maintenance (independent of the computer runtime)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/python3 /usr/local/lib/openteam/computer-lifecycle.py
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/box /workspace /srv/openteam/box-store /var/lib/openteam-computer-manager
+PrivateTmp=false
+TimeoutStopSec=180
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="de"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"/>
+<meta name="theme-color" content="#101117"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; frame-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'"/>
+<link rel="icon" type="image/svg+xml" href="/icon.svg"/>
+<title>Open Team Mobile</title><script src="/startup.js" defer></script></head><body style="margin:0">
+<div id="root"><main id="startup-screen" style="min-height:100vh;background:#101117;color:#edf2f8;box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:32px;text-align:center;font-family:system-ui,sans-serif">
+<img src="/icon.svg" width="72" height="72" alt=""/>
+<h1 style="font-size:24px">Open Team Mobile</h1>
+<p id="startup-status" role="status">Dein Team wird geöffnet …</p>
+<div id="startup-recovery" hidden><p>Die App konnte nicht gestartet werden. Bitte lade sie erneut.</p><a href="./" style="display:inline-block;background:#bcacff;color:#101117;border-radius:12px;padding:14px 22px;text-decoration:none;font-weight:600">App neu laden</a><p style="font-size:13px">Version 1.0</p></div>
+<noscript>Zum Starten benötigt Open Team Mobile JavaScript.</noscript>
+</main></div>
+<script type="module" src="/src/main.tsx"></script></body></html>

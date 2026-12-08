@@ -1,0 +1,20 @@
+name: Help with the app
+description: Ask a question about setup or use.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read the setup and compatibility guides before posting. Never share passwords, API keys or private server addresses.
+  - type: input
+    id: version
+    attributes:
+      label: App and server versions
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Describe what you want to do and what you have already tried.
+    validations:
+      required: true

@@ -1,0 +1,45 @@
+# Use AFTER the pinned upstream deploy/compose.yaml. apply.py places this file there.
+# Environment and credentials come only from the operator's own protected env file.
+services:
+  migrate:
+    image: openteam-mobile-migrate:0.0.20-public
+    build:
+      context: ..
+      dockerfile: docker/app.Dockerfile
+      target: migrate
+  server:
+    image: openteam-mobile-server:0.0.20-public
+    build:
+      context: ..
+      dockerfile: docker/app.Dockerfile
+      target: server
+    environment:
+      OPENTEAM_VAULT_DIR: /var/lib/openteam-vault
+    depends_on:
+      mobile-vault-init:
+        condition: service_completed_successfully
+    volumes:
+      - openteam_mobile_vault:/var/lib/openteam-vault
+  worker:
+    image: openteam-mobile-worker:0.0.20-public
+    build:
+      context: ..
+      dockerfile: docker/app.Dockerfile
+      target: worker
+  computer:
+    image: openteam-mobile-computer:0.0.20-public
+    build:
+      context: ..
+      dockerfile: docker/computer.Dockerfile
+    environment:
+      OPENTEAM_COMPUTER_HOST: 0.0.0.0
+  computer-memory-init:
+    image: openteam-mobile-computer:0.0.20-public
+  mobile-vault-init:
+    image: alpine:3.22@sha256:14358309a308569c32bdc37e2e0e9694be33a9d99e68afb0f5ff33cc1f695dce
+    command: [sh, -c, 'chown 1000:1000 /vault && chmod 0700 /vault']
+    restart: 'no'
+    volumes:
+      - openteam_mobile_vault:/vault
+volumes:
+  openteam_mobile_vault:

@@ -1,0 +1,50 @@
+name: Bug report
+description: Report a reproducible problem with Open Team Mobile.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check existing issues first. Do not include credentials, private server addresses or unredacted logs. Follow SECURITY.md for vulnerabilities.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      placeholder: "1.0"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: "Device model, Android version, Android System WebView version"
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server version
+      description: Include the OpenTeam version and whether the mobile extensions are installed. Omit your server address.
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Describe the actions that lead to the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or additional details
+      description: Check images and logs for personal information before attaching them.

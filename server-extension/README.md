@@ -1,0 +1,76 @@
+# Server extensions for Open Team Mobile
+
+These sources extend **OpenTeam 0.0.20**, commit `3c7cb2297e6175a49c2aa725030422b1d316f7d9`. They contain no configuration from an existing server. Each operator supplies their own accounts, domain, database credentials and provider keys.
+
+## Feature requirements
+
+* Sign in, chats, agents, groups, routines, MCP and the computer view use OpenTeam protocol 2.
+* The shared vault, custom HTTP services and TOTP require these extensions.
+* Model probes, custom model providers, fallback models and shared reply language require these extensions.
+* Computer restart and reset require the separate [native maintenance service](native/README.md).
+
+The full app feature set requires the extensions. An unchanged upstream installation does not provide their additional HTTP routes. The Docker extension does not install native computer maintenance.
+
+## Apply to your own source build
+
+You need Git, Python 3.10 or later and the build requirements of the pinned OpenTeam version. The reference server uses Bun 1.4.2.
+
+Start with a new, clean checkout alongside your OpenTeamMobile checkout:
+
+```bash
+git clone https://github.com/raghavpillai/openteam.git OpenTeamServer
+git -C OpenTeamServer checkout 3c7cb2297e6175a49c2aa725030422b1d316f7d9
+python3 OpenTeamMobile/server-extension/apply.py OpenTeamServer --check
+python3 OpenTeamMobile/server-extension/apply.py OpenTeamServer
+git -C OpenTeamServer diff --stat
+```
+
+The script validates the commit, original files and destination paths before writing. It does not access credentials or a running installation. A different or modified checkout is rejected. File mappings are documented in the script.
+
+To check the runtime sources:
+
+```bash
+cd OpenTeamServer
+bun install --frozen-lockfile --production --filter @openteam/computer --filter @openteam/server --filter @openteam/worker --filter @openteam/db
+bun --filter @openteam/db db:generate
+bun --filter @openteam/server build
+bun --filter @openteam/worker build
+bun --filter @openteam/computer build
+```
+
+## Docker deployment
+
+The script adds `deploy/compose.mobile.yaml` to the server checkout. This overlay builds four images from the reviewed sources and adds a persistent vault volume. The original network isolation and storage structure remain in the base Compose configuration.
+
+Configure your installation using the [official OpenTeam instructions](https://openteam.so/docs). Store environment values in a protected file outside both source repositories. Use your own random database password, control token, authentication secret and proxy secret. Authentication must be enabled and the public domain must have a valid HTTPS certificate.
+
+Replace the example environment path with your own protected file:
+
+```bash
+cd OpenTeamServer
+docker compose --env-file /secure/openteam.env -f deploy/compose.yaml -f deploy/compose.mobile.yaml config --quiet
+docker compose --env-file /secure/openteam.env -f deploy/compose.yaml -f deploy/compose.mobile.yaml build
+docker compose --env-file /secure/openteam.env -f deploy/compose.yaml -f deploy/compose.mobile.yaml up -d
+```
+
+For an existing installation, preserve its Compose project name and volumes and make a backup first. The overlay is not a migration tool. A new server needs its own account, model provider configuration and agents.
+
+A different upstream commit requires a new integration review. The script does not apply changes blindly to newer versions.
+
+## Data and interfaces
+
+The vault uses `OPENTEAM_VAULT_DIR`, set to `/var/lib/openteam-vault` in Docker. A new AES key is generated on first use; no key is supplied in these sources. The key and encrypted vault use restricted file permissions. List responses omit secrets. Shared values are made available to authorized agent processes. Optional CVC and TOTP fields follow the permissions of their vault entry.
+
+Model providers, probes and fallbacks use existing authentication and the server's persistent agent directory. Model probes call the selected provider and can incur usage costs. The app does not send these values to a central service operated by this project.
+
+The Python helpers `shared_api.py`, `shared_totp.py` and `twocaptcha.py` are installed as immutable modules in the computer image. The delivery fix prevents an intermediate message from replacing a later final reply.
+
+These are separately identifiable modifications to OpenTeam, distributed under GNU GPL version 3 only.
+
+## Local checks
+
+```bash
+npm test
+python3 -m unittest discover -s server-extension -p 'test_*.py'
+python3 -m unittest discover -s server-extension/native -p test_computer_lifecycle.py
+```
