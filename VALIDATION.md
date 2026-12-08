@@ -35,7 +35,7 @@ The extension script was checked against a clean copy of the pinned upstream com
 
 A complete fresh deployment of every Docker image on an unrelated Linux server is outside that baseline. Native computer maintenance requires its own compatible host setup.
 
-GitHub Actions has not run for this repository. A workflow is supplied as an inactive template because the setup credential does not have workflow permission. See the [automation guide](automation/README.md).
+The repository includes GitHub Actions for web, server helper and Android checks. This report describes the local release validation; completed automation runs are recorded on the [Actions page](https://github.com/DenkFrequenz/OpenTeamMobile/actions). See the [automation guide](automation/README.md).
 
 ## Build notices
 

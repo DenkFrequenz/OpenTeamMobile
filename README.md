@@ -59,7 +59,7 @@ The complete app source, server extensions and test tools are included here.
 * [Contribute a change](CONTRIBUTING.md)
 * [Review validation results](VALIDATION.md)
 * [Run Android acceptance tests](tests/acceptance/README.md)
-* [Set up optional automated checks](automation/README.md)
+* [Read about automated checks](automation/README.md)
 
 ## Help and feedback
 
