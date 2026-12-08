@@ -175,20 +175,26 @@ test("Einrichtungshilfe überlagert die Seite und öffnet nur ausdrücklich gew�
   await page.goto("/");
   const before = await page.locator(".setup-card").boundingBox();
   await page.getByRole("button", { name: "Hilfe zur Einrichtung" }).click();
-  await expect(page.getByRole("dialog")).toContainText("DenkFrequenz");
+  await expect(page.getByRole("dialog")).toContainText("GitHub Issues");
   expect(await page.locator(".setup-card").boundingBox()).toEqual(before);
-  await page.getByRole("button", { name: "GitHub-Hilfe öffnen" }).click();
+  await page.getByRole("button", { name: "GitHub Issues öffnen" }).click();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Hilfe zur Einrichtung" }),
   ).toBeFocused();
+  await page
+    .getByRole("button", { name: "Einrichtung starten", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Weiter", exact: true }).click();
+  await page.getByRole("button", { name: "Support & Fehler melden" }).click();
   await goToServerSetup(page);
   await page.getByRole("button", { name: "Zurück", exact: true }).click();
   await page
     .getByRole("button", { name: "Offizielle Serveranleitung öffnen" })
     .click();
   expect(await page.evaluate(() => (window as any).opened)).toEqual([
+    "https://github.com/DenkFrequenz/OpenTeamMobile/issues",
     "https://github.com/DenkFrequenz/OpenTeamMobile/issues",
     "https://openteam.so/docs",
   ]);
@@ -198,6 +204,23 @@ test("Einrichtungshilfe überlagert die Seite und öffnet nur ausdrücklich gew�
     .locator(".sheet-help-backdrop")
     .click({ position: { x: 4, y: 4 } });
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await goToServerSetup(page);
+  await page.getByLabel("Serveradresse").fill(fixture);
+  await page.getByLabel("Benutzername", { exact: true }).fill("tester");
+  await page.getByLabel("Passwort", { exact: true }).fill("test-password");
+  await page.getByRole("button", { name: "Mit meinem Team verbinden" }).click();
+  await expect(page.locator(".workspace-hero")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Einstellungen", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Über Open Team Mobile" }).click();
+  await page.locator(".about-support").click();
+  expect(await page.evaluate(() => (window as any).opened)).toEqual([
+    "https://github.com/DenkFrequenz/OpenTeamMobile/issues",
+    "https://github.com/DenkFrequenz/OpenTeamMobile/issues",
+    "https://openteam.so/docs",
+    "https://github.com/DenkFrequenz/OpenTeamMobile/issues",
+  ]);
 });
 
 test("Alle Einrichtungsschritte bleiben schmal, groß gesetzt und im Querformat bedienbar", async ({

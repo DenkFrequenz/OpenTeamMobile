@@ -8,6 +8,7 @@ import { SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { Guide } from "./Guide";
 import { DeletionDialog } from "./DeletionDialog";
 import { appVersion } from "./version";
+import { repositoryIssuesUrl } from "./support";
 import {
   Palette,
   Network,
@@ -460,16 +461,12 @@ export function Settings() {
           <Button
             className="about-support"
             variant="secondary"
-            onClick={() =>
-              void openLink(
-                "https://github.com/DenkFrequenz/OpenTeamMobile/issues",
-              )
-            }
+            onClick={() => void openLink(repositoryIssuesUrl)}
           >
             <Github size={20} />
             <span>
               {t("Support & Fehler melden")}
-              <small>DenkFrequenz · GitHub Issues</small>
+              <small>OpenTeamMobile · GitHub Issues</small>
             </span>
             <ExternalLink size={16} />
           </Button>

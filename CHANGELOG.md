@@ -1,15 +1,10 @@
 # Release notes
 
-## 1.0 Build 5
-
-* Navigation labels remain readable on narrow displays with large text.
-* Each navigation button reserves room for its label before sharing the remaining width.
-* Browser checks verify that navigation labels are not clipped.
-* Automated web and Android checks use supported Linux and Android SDK packages.
-
-## 1.0
+## 1.0 Build 1
 
 First release of Open Team Mobile by DenkFrequenz.
+
+Tested with OpenTeam 0.0.20, API protocol 2 and the included server extensions.
 
 * Guided setup for a server chosen by the user.
 * English and German interface with six visual themes.
@@ -20,5 +15,8 @@ First release of Open Team Mobile by DenkFrequenz.
 * Encrypted local storage on Android.
 * No bundled account, personal server connection or provider credentials.
 * In app help connected to this repository.
+* Direct links to repository Issues from setup and app information.
+* Navigation labels remain readable on narrow displays with large text.
+* Automated web and Android checks.
 
 See the [validation report](VALIDATION.md) for completed tests and remaining limitations.

@@ -2,9 +2,9 @@
 
 ## Release identity
 
-The app is **Open Team Mobile 1.0**. Its package version is 1.0.0, Android version name is 1.0 and Android version code is 5. The application ID is `de.openteam.mobile.publicapp`.
+The first release is **Open Team Mobile 1.0 Build 1**. Its package version is 1.0.0 and Android version name is 1.0. Android version code 6 is an internal update counter for test installations, not the public build number. The application ID is `de.openteam.mobile.publicapp`.
 
-The repository preparation changes the help destination to this repository and corrects the version shown on the startup recovery screen. Build 5 also keeps navigation labels within the screen when large text is selected on a narrow display. It does not change model request handling.
+The release keeps navigation labels within the screen when large text is selected on a narrow display. All app support links open this repository's Issues directly. These changes do not change model request handling.
 
 ## Current release checks
 
@@ -21,6 +21,8 @@ The repository preparation changes the help destination to this repository and c
 The browser checks use a local protocol fixture with synthetic data. They do not call a model provider.
 
 ## Earlier functional baseline
+
+The integration test server reported **OpenTeam 0.0.20**, API protocol **2**, on the stable channel. Its upstream source is pinned to commit `3c7cb2297e6175a49c2aa725030422b1d316f7d9` and includes the supplied server extensions. The real provider tests used **OpenAI GPT 5.4**.
 
 Three native acceptance tests ran against a separate OpenTeam server with a real OpenAI provider. They covered the setup assistant, an actual model probe, saving the existing model configuration, a new agent conversation with a fresh provider reply, and draft persistence after Android Activity recreation. Fallback models were disabled for that conversation test.
 
@@ -42,12 +44,12 @@ Vite reports the size of the main JavaScript bundle. Android lint reports an ori
 
 ## Release artifact
 
-Download `OpenTeamMobile1.0.apk` from the [release page](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0-build5). The adjacent checksum file identifies the exact APK and source archive.
+Download `OpenTeamMobile1.0.apk` from the [release page](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0-build1). The adjacent checksum file identifies the exact APK and source archive.
 
 APK SHA256:
 
 ```text
-a2402a366a9ad6a62373c1ea10d83c9d856e91e1742257156f90eb1951410d96
+4c6bcd402621c7f7d07fcc19060bbdc7675bebbffaca9da137b8de73111632ee
 ```
 
 Signing certificate SHA256:

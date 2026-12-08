@@ -14,6 +14,7 @@ import {
 import { setLanguage, t, useLanguage, type Language } from "./locale";
 import { openLink, secureRead, secureWrite } from "./platform";
 import { connect, useApp } from "./store";
+import { repositoryIssuesUrl } from "./support";
 import {
   Button,
   ErrorBox,
@@ -101,19 +102,15 @@ export function Setup() {
               <HelpButton label={t("Hilfe zur Einrichtung")}>
                 <p>
                   {t(
-                    "Hilfe und Fehlermeldungen für diese App findest du bei DenkFrequenz auf GitHub.",
+                    "Hilfe und Fehlerberichte findest du in den GitHub Issues dieser App.",
                   )}
                 </p>
                 <Button
                   variant="secondary"
-                  onClick={() =>
-                    void openLink(
-                      "https://github.com/DenkFrequenz/OpenTeamMobile/issues",
-                    )
-                  }
+                  onClick={() => void openLink(repositoryIssuesUrl)}
                 >
                   <Github size={18} />
-                  {t("GitHub-Hilfe öffnen")}
+                  {t("GitHub Issues öffnen")}
                 </Button>
                 {step >= 3 ? (
                   <p>
@@ -231,13 +228,11 @@ export function Setup() {
                 <Button
                   variant="ghost"
                   onClick={() =>
-                    void a.run(() =>
-                      openLink("https://github.com/DenkFrequenz"),
-                    )
+                    void a.run(() => openLink(repositoryIssuesUrl))
                   }
                 >
                   <Github size={18} />
-                  {t("DenkFrequenz auf GitHub")}
+                  {t("Support & Fehler melden")}
                   <ExternalLink size={16} />
                 </Button>
                 <ErrorBox error={a.error} />

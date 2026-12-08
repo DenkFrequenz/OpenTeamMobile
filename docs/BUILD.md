@@ -34,7 +34,7 @@ cd android
 
 Use `gradlew.bat` on Windows. Without signing variables, the output is `android/app/build/outputs/apk/release/app-release-unsigned.apk`. Use `:app:assembleDebug` for a local development build.
 
-The application ID is `de.openteam.mobile.publicapp`. The user facing version is 1.0 and the package version is 1.0.0. Android version codes increase independently to support updates.
+The application ID is `de.openteam.mobile.publicapp`. The first public release is 1.0 Build 1 and the package version is 1.0.0. Android version codes increase independently to support updates between test installations. They do not determine the public build number.
 
 ## Signing a release
 
