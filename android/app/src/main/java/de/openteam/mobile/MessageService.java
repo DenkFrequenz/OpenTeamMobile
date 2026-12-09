@@ -45,7 +45,7 @@ public final class MessageService extends Service {
     private void receive(){int backoff=1500;Vault vault=new Vault(this);String attemptSession=null;
         while(running&&prefs.getBoolean("enabled",false))try{
             String stored=vault.read("session");attemptSession=stored;if(stored==null){prefs.edit().putBoolean("enabled",false).apply();break;}JSONObject session=new JSONObject(stored);
-            String identity=UUID.nameUUIDFromBytes((session.getString("baseUrl")+session.getJSONObject("user").getString("id")).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+            String identity=MessageNotifications.identity(session);
             JSONObject initial=Net.authenticated(requestId,session,"/api/v0/client-bootstrap");
             if(!stored.equals(vault.read("session")))continue;
             deliver(initial,identity);String cursor=initial.getString("cursor");backoff=1500;connection(true,tr("Direkt mit deinem Server verbunden"));
@@ -60,23 +60,35 @@ public final class MessageService extends Service {
         running=false;stopSelf();
     }
     private void deliver(JSONObject snapshot,String identity) throws Exception {
+        synchronized(MessageNotifications.LOCK){
         if(!running||!prefs.getBoolean("enabled",false))return;
         JSONArray channels=snapshot.getJSONArray("channels"),bots=snapshot.getJSONArray("bots");Set<String> muted=new HashSet<>();for(int i=0;i<bots.length();i++){JSONObject b=bots.getJSONObject(i);if(!b.optBoolean("notificationsEnabled",true))muted.add(b.getString("id"));}
         String key="cursor-"+identity;BigInteger last=number(prefs.getString(key,"0")),max=last;boolean first=!prefs.contains(key);
         for(int i=0;i<channels.length();i++){
             JSONObject c=channels.getJSONObject(i),state=c.optJSONObject("notificationState");if(state==null)continue;String channel=c.getString("id");
+            JSONObject readState=MessageNotifications.syncRead(this,identity,channel,state.optString("lastReadSequence"),state.optString("lastReadNotificationSequence"));
+            boolean active=MainActivity.foreground&&channel.equals(prefs.getString("activeChannel",""));
+            if(active)MessageNotifications.cancelChannel(this,channel);
             JSONArray ns=state.optJSONArray("notifications");if(ns==null)continue;
+            boolean anyUnread=false;
+            for(int j=0;j<ns.length();j++){
+                JSONObject n=ns.getJSONObject(j);
+                if(!MessageNotifications.isRead(n.optString("kind"),n.optString("messageSequence"),n.optString("notificationSequence"),readState.optString("lastReadSequence"),readState.optString("lastReadNotificationSequence"))&&!muted.contains(n.optString("botId")))anyUnread=true;
+            }
+            if(!anyUnread)MessageNotifications.cancelChannel(this,channel);
             for(int j=0;j<ns.length();j++){
                 JSONObject n=ns.getJSONObject(j);BigInteger seq=number(n.optString("notificationSequence"));if(seq.compareTo(max)>0)max=seq;
-                boolean read="reaction".equals(n.optString("kind"))?seq.compareTo(number(state.optString("lastReadNotificationSequence")))<=0:number(n.optString("messageSequence")).compareTo(number(state.optString("lastReadSequence")))<=0;
+                boolean read=MessageNotifications.isRead(n.optString("kind"),n.optString("messageSequence"),n.optString("notificationSequence"),readState.optString("lastReadSequence"),readState.optString("lastReadNotificationSequence"));
                 if(first||seq.compareTo(last)<=0||read||muted.contains(n.optString("botId")))continue;
-                if(MainActivity.foreground&&channel.equals(prefs.getString("activeChannel","")))continue;
+                if(active)continue;
                 Notification publicView=new NotificationCompat.Builder(this,MESSAGES).setSmallIcon(R.drawable.ic_notification).setContentTitle(getString(R.string.app_name)).setContentText(tr("Eine neue Nachricht wartet auf dich.")).build();
                 Notification notification=new NotificationCompat.Builder(this,MESSAGES).setSmallIcon(R.drawable.ic_notification).setContentTitle("Open Team Mobile · "+n.optString("title",c.optString("name",tr("Dein Agent")))).setContentText(tr("Eine neue Nachricht wartet auf dich.")).setContentIntent(open(channel)).setAutoCancel(true).setOnlyAlertOnce(false).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(publicView).setCategory(NotificationCompat.CATEGORY_MESSAGE).build();
-                manager.notify(channel.hashCode(),notification);
+                notification.extras.putAll(MessageNotifications.metadata(channel,n));
+                manager.notify(MessageNotifications.tag(identity,channel),MessageNotifications.ID,notification);
             }
         }
         prefs.edit().putString(key,max.toString()).putLong("lastContact",System.currentTimeMillis()).apply();
+        }
     }
     @Override public void onDestroy(){running=false;Net.cancel(requestId);if(worker!=null)worker.interrupt();if(prefs!=null)prefs.edit().putBoolean("connected",false).apply();super.onDestroy();}
     @Override public IBinder onBind(Intent intent){return null;}

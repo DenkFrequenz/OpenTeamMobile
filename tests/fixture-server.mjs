@@ -215,6 +215,18 @@ const server = http.createServer(async (req, res) => {
     respond(res, { snapshot, requests, routines, control, vncInputs, maintenance });
     return;
   }
+  if (p === "/__test/notify") {
+    const c = snapshot.channels.find(c => c.id === input.channelId);
+    const msg = message(c.id, "New notification test message");
+    snapshot.latestMessages.push(msg);
+    c.unreadCount++;
+    c.notificationState ??= { channelId: c.id, lastReadSequence: "0", lastReadNotificationSequence: "0", notificationCursor: "0", notifications: [], activityUnreadCount: 0 };
+    c.notificationState.notificationCursor = String(counter);
+    c.notificationState.notifications.push({ channelId: c.id, botId: c.members[0].botId, kind: "message", title: c.name, body: msg.content, messageSequence: msg.sequence, notificationSequence: String(counter) });
+    event();
+    respond(res, msg);
+    return;
+  }
   if (p === "/__test/frame") {
     for (const ws of wss.clients) ws.send(desktopFrame(input.color ?? 180));
     respond(res, { ok: true });
@@ -374,10 +386,23 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (p.endsWith("/read")) {
+    const c = snapshot.channels.find(c => c.id === p.split("/")[4]);
+    const state = c?.notificationState;
+    if (state) {
+      const read = String(Math.max(Number(state.lastReadSequence), Number(input.throughSequence ?? counter)));
+      const activity = String(Math.max(Number(state.lastReadNotificationSequence), Number(input.throughNotificationSequence ?? state.notificationCursor)));
+      if (read !== state.lastReadSequence || activity !== state.lastReadNotificationSequence) {
+        state.lastReadSequence = read;
+        state.lastReadNotificationSequence = activity;
+        c.unreadCount = state.notifications.filter(n => Number(n.messageSequence) > Number(read)).length;
+        event();
+      }
+    }
     respond(res, {
       channelId: p.split("/")[4],
-      lastReadSequence: input.throughSequence ?? String(counter),
-      unreadCount: 0,
+      lastReadSequence: state?.lastReadSequence ?? input.throughSequence ?? String(counter),
+      lastReadNotificationSequence: state?.lastReadNotificationSequence,
+      unreadCount: c?.unreadCount ?? 0,
     });
     return;
   }

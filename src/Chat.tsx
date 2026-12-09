@@ -35,6 +35,7 @@ import {
   refresh,
   retryOutgoing,
   selectChannel,
+  setVisibleChannel,
   toast,
   updateDraft,
   upload,
@@ -47,7 +48,7 @@ import {
   metadata,
   type AssetRef,
 } from "./model";
-import { friendlyError, fromBase64, isNative, native } from "./platform";
+import { VoiceRecorder } from "./VoiceRecorder";
 import {
   Avatar,
   Badge,
@@ -109,170 +110,6 @@ function Library({
     </Sheet>
   );
 }
-function VoiceRecorder({
-  onText,
-  onClose,
-}: {
-  onText: (text: string) => void;
-  onClose: () => void;
-}) {
-  const [phase, setPhase] = useState<
-      "starting" | "recording" | "transcribing" | "error"
-    >("starting"),
-    [seconds, setSeconds] = useState(0),
-    [error, setError] = useState<string | null>(null);
-  const recorder = useRef<MediaRecorder | null>(null),
-    stream = useRef<MediaStream | null>(null),
-    chunks = useRef<Blob[]>([]),
-    stopped = useRef(false),
-    mounted = useRef(true);
-  useEffect(() => {
-    if (!isNative) return;
-    let closed = false;
-    const handle = native.addListener("recordingInterrupted", () => {
-      if (closed) return;
-      stopped.current = true;
-      setPhase("error");
-      setError(
-        t(
-          "Die Aufnahme wurde durch einen App-Wechsel unterbrochen. Bitte neu aufnehmen.",
-        ),
-      );
-    });
-    return () => {
-      closed = true;
-      void handle.then((h) => h.remove());
-    };
-  }, []);
-  const stop = async (discard = false) => {
-    if (stopped.current) return;
-    stopped.current = true;
-    if (!discard) setPhase("transcribing");
-    try {
-      let blob: Blob | null = null;
-      if (isNative) {
-        const r = await native.stopRecording({ discard });
-        if (r.base64)
-          blob = new Blob([fromBase64(r.base64)], {
-            type: r.mimeType ?? "audio/mp4",
-          });
-      } else if (recorder.current && recorder.current.state !== "inactive")
-        blob = await new Promise<Blob>((resolve) => {
-          recorder.current!.onstop = () =>
-            resolve(
-              new Blob(chunks.current, {
-                type: recorder.current?.mimeType ?? "audio/webm",
-              }),
-            );
-          recorder.current!.stop();
-        });
-      stream.current?.getTracks().forEach((t) => t.stop());
-      if (discard) {
-        onClose();
-        return;
-      }
-      if (!blob?.size)
-        throw new Error(
-          t("Die Aufnahme enth\u00E4lt keinen Ton. Bitte erneut aufnehmen."),
-        );
-      const r = await api().transcribeAudio(blob);
-      if (mounted.current) {
-        if (!r.text.trim())
-          throw new Error(
-            t("Es wurde keine Sprache erkannt. Bitte erneut versuchen."),
-          );
-        onText(r.text);
-        onClose();
-      }
-    } catch (e) {
-      if (mounted.current) {
-        setError(friendlyError(e));
-        setPhase("error");
-      }
-    }
-  };
-  useEffect(() => {
-    mounted.current = true;
-    void (async () => {
-      try {
-        if (isNative) await native.startRecording();
-        else {
-          stream.current = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-          });
-          if (!mounted.current) {
-            stream.current.getTracks().forEach((t) => t.stop());
-            return;
-          }
-          recorder.current = new MediaRecorder(stream.current);
-          recorder.current.ondataavailable = (e) => {
-            if (e.data.size) chunks.current.push(e.data);
-          };
-          recorder.current.start(250);
-        }
-        if (mounted.current) setPhase("recording");
-        else if (isNative) await native.stopRecording({ discard: true });
-      } catch (e) {
-        if (mounted.current) {
-          setError(friendlyError(e));
-          setPhase("error");
-        }
-      }
-    })();
-    return () => {
-      mounted.current = false;
-      stream.current?.getTracks().forEach((t) => t.stop());
-      if (!stopped.current) {
-        stopped.current = true;
-        if (isNative)
-          void native.stopRecording({ discard: true }).catch(() => {});
-        else if (recorder.current?.state === "recording")
-          recorder.current.stop();
-      }
-    };
-  }, []);
-  useEffect(() => {
-    if (phase !== "recording") return;
-    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
-    return () => clearInterval(t);
-  }, [phase]);
-  useEffect(() => {
-    if (seconds >= 300) void stop();
-  }, [seconds]);
-  return (
-    <div className="voice-panel">
-      <div className="record-orb">
-        <Mic size={28} />
-      </div>
-      <strong>
-        {phase === "recording"
-          ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
-          : phase === "transcribing"
-            ? t("Sprache wird erkannt \u2026")
-            : phase === "starting"
-              ? t("Mikrofon wird ge\u00F6ffnet \u2026")
-              : t("Aufnahme beendet")}
-      </strong>
-      <p>{t("Die erkannte Nachricht landet zuerst in deinem Entwurf.")}</p>
-      <ErrorBox error={error} />
-      <div className="actions">
-        {phase === "recording" ? (
-          <Button onClick={() => void stop()}>
-            <Square size={16} />
-            {t("Aufnahme beenden")}
-          </Button>
-        ) : null}
-        <Button
-          variant="ghost"
-          onClick={() => (phase === "error" ? onClose() : void stop(true))}
-          disabled={phase === "transcribing"}
-        >
-          {t("Abbrechen")}
-        </Button>
-      </div>
-    </div>
-  );
-}
 export function Chat({ onScreen }: { onScreen: (id: string) => void }) {
   const [deletion, setDeletion] = useState<DeletionTarget | null>(null);
   const s = useApp(),
@@ -297,6 +134,8 @@ export function Chat({ onScreen }: { onScreen: (id: string) => void }) {
     input = useRef<HTMLInputElement>(null),
     textInput = useRef<HTMLTextAreaElement>(null),
     initial = useRef("");
+  const pinnedToBottom = useRef(true),
+    viewportHeight = useRef(0);
   const draft = s.drafts[id] ?? { content: "", attachments: [] },
     messages = s.messages[id] ?? [],
     outgoing = s.outbox.filter((o) => o.channelId === id),
@@ -307,6 +146,27 @@ export function Chat({ onScreen }: { onScreen: (id: string) => void }) {
       behavior: smooth ? "smooth" : "instant",
       block: "end",
     });
+  useEffect(() => {
+    const visible = () =>
+      setVisibleChannel(document.visibilityState === "visible" ? id : null);
+    visible();
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      document.removeEventListener("visibilitychange", visible);
+      setVisibleChannel(null);
+    };
+  }, [id]);
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
+    viewportHeight.current = element.clientHeight;
+    const observer = new ResizeObserver(() => {
+      if (pinnedToBottom.current) scrollBottom();
+      viewportHeight.current = element.clientHeight;
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [id]);
   useEffect(() => {
     if (!s.targetMessage) return;
     setAtBottom(false);
@@ -419,7 +279,11 @@ export function Chat({ onScreen }: { onScreen: (id: string) => void }) {
         ref={viewport}
         onScroll={() => {
           const e = viewport.current!;
-          setAtBottom(e.scrollHeight - e.scrollTop - e.clientHeight < 130);
+          const pinned = e.scrollHeight - e.scrollTop - e.clientHeight < 130;
+          if (e.clientHeight === viewportHeight.current || pinned) {
+            pinnedToBottom.current = pinned;
+            setAtBottom(pinned);
+          }
         }}
       >
         {s.more[id] ? (
@@ -578,13 +442,15 @@ export function Chat({ onScreen }: { onScreen: (id: string) => void }) {
         ) : null}
         {voice ? (
           <VoiceRecorder
-            onText={(text) =>
-              updateDraft(id, {
-                content: [getState().drafts[id]?.content, text]
-                  .filter(Boolean)
-                  .join("\n"),
-              })
-            }
+            onSend={async (text) => {
+              await enqueue(id, {
+                content: text,
+                attachments: [],
+                replyTo: draft.replyTo,
+              });
+              setAtBottom(true);
+              requestAnimationFrame(() => scrollBottom(true));
+            }}
             onClose={() => setVoice(false)}
           />
         ) : (

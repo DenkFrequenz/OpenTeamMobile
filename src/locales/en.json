@@ -1071,5 +1071,14 @@
   "Richte eine HTTPS-Adresse mit gültigem Zertifikat und dein Benutzerkonto ein. Wenn dein Server bereits läuft, kannst du direkt fortfahren.": "Set up an HTTPS address with a valid certificate and your user account. If your server is already running, you can continue straight away.",
   "Vorhandene Modelle, Anbieter und Einstellungen lädt die App von deinem Server. Du musst sie hier nicht erneut einrichten.": "The app loads your existing models, providers and settings from your server. You do not need to configure them again here.",
   "Mein Server ist bereit": "My server is ready",
-  "Melde dich mit deinen vorhandenen Server-Zugangsdaten an.": "Sign in with your existing server credentials."
+  "Melde dich mit deinen vorhandenen Server-Zugangsdaten an.": "Sign in with your existing server credentials.",
+  "Aufnahme pausiert": "Recording paused",
+  "Aufnahme läuft": "Recording in progress",
+  "Sprachaufnahme": "Voice recording",
+  "Aufnahme verwerfen": "Discard recording",
+  "Aufnahme fortsetzen": "Resume recording",
+  "Aufnahme pausieren": "Pause recording",
+  "Zurück zur Eingabe": "Back to composer",
+  "Aufnahme erneut senden": "Retry sending recording",
+  "Aufnahme senden": "Send recording"
 }

@@ -51,6 +51,13 @@ export interface MobileBridge {
   notificationStatus(): Promise<NativeStatus>;
   openBatterySettings(): Promise<void>;
   activeChannel(options: { channelId: string | null }): Promise<void>;
+  channelRead(options: {
+    baseUrl: string;
+    userId: string;
+    channelId: string;
+    lastReadSequence: string;
+    lastReadNotificationSequence?: string;
+  }): Promise<void>;
   saveFile(options: {
     base64: string;
     name: string;
@@ -67,6 +74,9 @@ export interface MobileBridge {
     }>;
   }>;
   startRecording(): Promise<void>;
+  pauseRecording(): Promise<void>;
+  resumeRecording(): Promise<void>;
+  recordingLevel(): Promise<{ level: number }>;
   stopRecording(options: { discard: boolean }): Promise<{
     base64?: string;
     mimeType?: string;

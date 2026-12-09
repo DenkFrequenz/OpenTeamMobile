@@ -415,7 +415,7 @@ test("MCP und eigene Skills werden auf dem Server angelegt", async ({
     ),
   ).toHaveLength(1);
 });
-test("Sprachaufnahme wird erst als bearbeitbarer Entwurf übernommen", async ({
+test("Sprachaufnahme wird direkt als Nachricht gesendet", async ({
   page,
   context,
   request,
@@ -424,11 +424,12 @@ test("Sprachaufnahme wird erst als bearbeitbarer Entwurf übernommen", async ({
   await login(page);
   await openMira(page);
   await page.getByRole("button", { name: "Sprachnachricht aufnehmen" }).click();
-  await expect(page.locator(".voice-panel > strong")).toHaveText("0:01");
-  await page.getByRole("button", { name: "Aufnahme beenden" }).click();
-  await expect(page.getByLabel("Nachricht", { exact: true })).toHaveValue(
+  await expect(page.locator(".voice-time")).toHaveText("0:01");
+  await page.getByRole("button", { name: "Aufnahme senden" }).click();
+  await expect(page.locator(".message.mine .markdown")).toHaveText(
     "Bitte fasse die neuesten Ergebnisse zusammen.",
   );
+  await expect(page.getByLabel("Nachricht", { exact: true })).toHaveValue("");
   const st = await (await request.get(`${fixture}/__test/state`)).json();
   expect(
     st.requests.some(
@@ -436,8 +437,10 @@ test("Sprachaufnahme wird erst als bearbeitbarer Entwurf übernommen", async ({
     ),
   ).toBeTruthy();
   expect(
-    st.requests.filter((r: any) => r.path.endsWith("/messages")),
-  ).toHaveLength(0);
+    st.requests.filter(
+      (r: any) => r.method === "POST" && r.path.endsWith("/messages"),
+    ),
+  ).toHaveLength(1);
 });
 test("Sprachdienstwechsel setzt passende Adresse und entfernt fremde Zugangsdaten", async ({
   page,

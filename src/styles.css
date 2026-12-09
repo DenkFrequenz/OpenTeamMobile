@@ -1253,32 +1253,6 @@ button {
   color: var(--accent);
   padding: 6px;
 }
-.voice-panel {
-  text-align: center;
-  padding: 18px;
-}
-.record-orb {
-  background: color-mix(in srgb, var(--danger) 15%, var(--panel));
-  color: var(--danger);
-  height: 60px;
-  width: 60px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  margin: 0 auto 13px;
-}
-.voice-panel > strong {
-  font-variant-numeric: tabular-nums;
-  font-size: 1.1rem;
-}
-.voice-panel p {
-  font-size: 0.75rem;
-  color: var(--muted);
-  margin: 8px 0;
-}
-.voice-panel .actions {
-  justify-content: center;
-}
 .sheet-backdrop {
   position: fixed;
   inset: 0;

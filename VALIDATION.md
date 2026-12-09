@@ -2,54 +2,48 @@
 
 ## Release identity
 
-The first release is **Open Team Mobile 1.0 Build 1**. Its package version is 1.0.0 and Android version name is 1.0. Android version code 6 is an internal update counter for test installations, not the public build number. The application ID is `de.openteam.mobile.publicapp`.
+The current release is **Open Team Mobile 1.0.1**. The package version and Android version name are 1.0.1, with Android version code 7. The application ID is `de.openteam.mobile.publicapp`.
 
-The release keeps navigation labels within the screen when large text is selected on a narrow display. All app support links open this repository's Issues directly. These changes do not change model request handling.
+The APK uses the same signing identity as the first public release. The setup assistant starts without a configured server, account or provider key. Support links open this repository's Issues.
 
 ## Current release checks
 
-* 57 unit tests passed.
+* All 57 unit tests passed.
 * TypeScript checks and the Vite production build passed.
-* All 47 production browser tests passed under Linux, including setup, chats, tasks, settings, six themes, narrow screens and large text. Navigation labels are checked for clipping.
-* All 8 server helper tests and 10 optional computer maintenance tests passed.
-* The production startup recovery test passed after the version correction.
+* All 54 production browser cases passed, including setup, chats, recording, six themes, narrow screens and large text. One setup layout case timed out while creating its browser page during concurrent build activity; its separate rerun passed. No application assertion failed in that attempt.
+* The seven new recording cases cover pause and resume, direct sending, discard, retry after a transcription error, leaving a chat during transcription, the recording limit, and layout in dark and light themes.
+* Visual inspection confirmed the recording controls at standard phone width in the dark theme and at 320 pixels with large text in the light theme. Automated layout checks also cover landscape.
 * Android unit tests, release lint, the signed release build and the separate instrumentation build passed.
-* The APK signature was verified. Its 13 web assets match the tested production build.
-* Source files and the unpacked APK were checked for known personal credentials and server references. No matches were found.
-* The published source is prepared from an independently reviewed tree. Signing keys, test accounts, raw logs and private configuration are excluded.
+* Three instrumentation tests passed on an Android API 35 emulator using the signed release APK. They exercised actual audio encoding with pause and resume, removal of read notifications through the real background receiver, preservation of other unread chats, suppression in the visible chat and monotonic read markers.
+* The APK signature was verified. Its 13 web assets match the tested production build byte for byte.
+* Source files and every unpacked APK file were checked for credential patterns and known personal activation data and server references. No matches were found.
 
-The browser checks use a local protocol fixture with synthetic data. They do not call a model provider.
+The browser and new native checks use a local protocol fixture with synthetic data. They do not call a model provider. The new version has not yet been validated on every physical device.
 
 ## Earlier functional baseline
 
-The integration test server reported **OpenTeam 0.0.20**, API protocol **2**, on the stable channel. Its upstream source is pinned to commit `3c7cb2297e6175a49c2aa725030422b1d316f7d9` and includes the supplied server extensions. The real provider tests used **OpenAI GPT 5.4**.
+The integration test server for the first release reported **OpenTeam 0.0.20**, API protocol **2**, on the stable channel. Its upstream source is pinned to commit `3c7cb2297e6175a49c2aa725030422b1d316f7d9` and includes the supplied server extensions. The real provider tests used **OpenAI GPT 5.4**.
 
-Three native acceptance tests ran against a separate OpenTeam server with a real OpenAI provider. They covered the setup assistant, an actual model probe, saving the existing model configuration, a new agent conversation with a fresh provider reply, and draft persistence after Android Activity recreation. Fallback models were disabled for that conversation test.
+Three native acceptance tests ran against that separate server with a real OpenAI provider. They covered the setup assistant, an actual model probe, saving the existing model configuration, a new agent conversation with a fresh provider reply, and draft persistence after Android Activity recreation. Fallback models were disabled for that conversation test. Those live provider tests were not repeated for 1.0.1.
 
-Those native provider tests used an Android emulator. They were not repeated for the navigation, repository links and startup version changes in this build. The current release has not been tested on every physical device.
+The first release also passed 8 server helper tests, 10 optional computer maintenance tests and help overlay spacing checks in 96 combinations. The server extensions are unchanged in 1.0.1.
 
-The help overlay spacing was also checked in 96 combinations across themes, text sizes and orientation. The measured minimum content gap was 20 CSS pixels, with no horizontal overflow or underlying layout movement.
+## Automation and limits
 
-## Server and automation limits
+The repository includes GitHub Actions for web, server helper and Android checks. Completed runs are recorded on the [Actions page](https://github.com/DenkFrequenz/OpenTeamMobile/actions). See the [automation guide](automation/README.md).
 
-The extension script was checked against a clean copy of the pinned upstream commit. The resulting server, worker and computer builds passed. The combined Docker Compose configuration was validated with synthetic values.
+A complete fresh deployment of every Docker image on an unrelated Linux server is outside the integration baseline. Native computer maintenance requires its own compatible host setup.
 
-A complete fresh deployment of every Docker image on an unrelated Linux server is outside that baseline. Native computer maintenance requires its own compatible host setup.
-
-The repository includes GitHub Actions for web, server helper and Android checks. This report describes the local release validation; completed automation runs are recorded on the [Actions page](https://github.com/DenkFrequenz/OpenTeamMobile/actions). See the [automation guide](automation/README.md).
-
-## Build notices
-
-Vite reports the size of the main JavaScript bundle. Android lint reports an orientation restriction and three unused Capacitor resources. These notices do not prevent the release build.
+Vite reports the size of the main JavaScript bundle. Android lint reports no errors and six warnings concerning available dependency updates, orientation locking and unused Capacitor resources.
 
 ## Release artifact
 
-Download `OpenTeamMobile1.0.apk` from the [release page](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0-build1). The adjacent checksum file identifies the exact APK and source archive.
+Download `OpenTeamMobile1.0.1.apk` from the [release page](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.1). The adjacent checksum file identifies the exact APK and source archive.
 
 APK SHA256:
 
 ```text
-4c6bcd402621c7f7d07fcc19060bbdc7675bebbffaca9da137b8de73111632ee
+db9dd850061ee0564eb87885fd195aab942115966fa16ee72f4207f1f63c1c51
 ```
 
 Signing certificate SHA256:

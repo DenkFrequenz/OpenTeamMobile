@@ -73,6 +73,12 @@ let generation = 0,
   client: OpenTeamClient | null = null,
   poll: AbortController | null = null,
   retry: ReturnType<typeof setTimeout> | null = null;
+let visibleChannel: string | null = null;
+export function setVisibleChannel(id: string | null) {
+  visibleChannel = id;
+  if (isNative) void native.activeChannel({ channelId: id }).catch(() => {});
+  if (id) void loadChannel(id, false).catch(() => {});
+}
 let saveChain = Promise.resolve(),
   refreshTask: Promise<void> | null = null,
   sendingGeneration: number | null = null,
@@ -476,10 +482,34 @@ export async function loadChannel(id: string, showLoading = true) {
       ...(state.selected === id ? { live } : {}),
       loading: false,
     });
-    if (state.selected === id && document.visibilityState === "visible")
+    if (
+      visibleChannel === id &&
+      state.selected === id &&
+      document.visibilityState === "visible"
+    ) {
+      const session = state.session;
+      const notificationCursor = state.bootstrap?.channels.find(
+        (channel) => channel.id === id,
+      )?.notificationState?.notificationCursor;
       void api()
-        .markChannelRead(id, page.messages.at(-1)?.sequence)
+        .markChannelRead(
+          id,
+          page.messages.at(-1)?.sequence ?? "0",
+          notificationCursor,
+        )
+        .then(async (read) => {
+          if (current !== generation || !session) return;
+          if (isNative)
+            await native.channelRead({
+              baseUrl: session.baseUrl,
+              userId: session.user.id,
+              channelId: id,
+              lastReadSequence: read.lastReadSequence,
+              lastReadNotificationSequence: read.lastReadNotificationSequence,
+            });
+        })
         .catch(() => {});
+    }
     void persist();
   } catch (e) {
     if (current === generation)
@@ -502,8 +532,6 @@ export function selectChannel(id: string | null) {
     return;
   }
   patch({ selected: id, live: null, targetMessage: null });
-  if (isNative) void native.activeChannel({ channelId: id });
-  if (id) void loadChannel(id).catch(() => {});
   void persist();
 }
 export async function revealMessage(channelId: string, messageId: string) {
@@ -574,13 +602,13 @@ export function pinChannel(id: string) {
   });
   void persist();
 }
-export async function enqueue(id: string) {
+export async function enqueue(id: string, message?: Draft) {
   if (deletingChannels.has(id))
     throw new Error(
       t("Der Chat wird gerade gel\u00F6scht. Bitte kurz warten."),
     );
   const current = generation;
-  const d = state.drafts[id];
+  const d = message ?? state.drafts[id];
   if (!d || (!d.content.trim() && !d.attachments.length)) return;
   const bot = state.bootstrap?.bots.find((b) => b.dmChannelId === id);
   const outgoing: Outgoing = {
@@ -596,7 +624,9 @@ export async function enqueue(id: string) {
   const previous = state.drafts;
   patch({
     outbox: [...state.outbox, outgoing],
-    drafts: { ...state.drafts, [id]: { content: "", attachments: [] } },
+    drafts: message
+      ? state.drafts
+      : { ...state.drafts, [id]: { content: "", attachments: [] } },
   });
   try {
     await persist();
@@ -604,7 +634,7 @@ export async function enqueue(id: string) {
     if (current !== generation) throw e;
     patch({
       outbox: state.outbox.filter((o) => o.id !== outgoing.id),
-      drafts: previous,
+      drafts: message ? state.drafts : previous,
     });
     throw e;
   }

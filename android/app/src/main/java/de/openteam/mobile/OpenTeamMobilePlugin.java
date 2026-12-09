@@ -84,7 +84,16 @@ public class OpenTeamMobilePlugin extends Plugin {
     @PluginMethod public void write(PluginCall call){storage(call,()->{String key=call.getString("key");String value=call.getString("value","");vault.write(key,value);if("language".equals(key)&&(value.equals("\"de\"")||value.equals("\"en\"")))AppLanguage.set(getContext(),value.substring(1,3));if("session".equals(key))Net.cancel("background-receiver");call.resolve();});}
     @PluginMethod public void remove(PluginCall call){storage(call,()->{vault.remove(call.getString("key"));call.resolve();});}
     @PluginMethod public void logout(PluginCall call){storage(call,()->{getContext().getSharedPreferences("receiver",0).edit().clear().apply();getContext().stopService(new Intent(getContext(),MessageService.class));Net.cancel("background-receiver");getContext().getSystemService(android.app.NotificationManager.class).cancelAll();vault.remove("session");call.resolve();});}
-    @PluginMethod public void activeChannel(PluginCall call){getContext().getSharedPreferences("receiver",0).edit().putString("activeChannel",call.getString("channelId","")).apply();call.resolve();}
+    @PluginMethod public void activeChannel(PluginCall call){MessageNotifications.active(getContext(),call.getString("channelId",""));call.resolve();}
+    @PluginMethod public void channelRead(PluginCall call){storage(call,()->{
+        String stored=vault.read("session");
+        if(stored!=null){JSONObject session=new JSONObject(stored);
+            // A receipt finishing after logout or a server switch belongs to the old account.
+            if(session.getString("baseUrl").equals(call.getString("baseUrl"))&&session.getJSONObject("user").getString("id").equals(call.getString("userId")))
+                MessageNotifications.syncRead(getContext(),MessageNotifications.identity(session),call.getString("channelId",""),call.getString("lastReadSequence","0"),call.getString("lastReadNotificationSequence","0"));
+        }
+        call.resolve();
+    });}
 
     private JSObject status(){
         var prefs=getContext().getSharedPreferences("receiver",0);PowerManager power=(PowerManager)getContext().getSystemService(Context.POWER_SERVICE);
@@ -134,6 +143,9 @@ public class OpenTeamMobilePlugin extends Plugin {
         if(recorder==null){call.resolve(new JSObject());return;}boolean discard=call.getBoolean("discard",false);try{recorder.stop();}catch(RuntimeException e){if(!discard)throw new IOException(tr("Die Aufnahme war zu kurz. Bitte erneut versuchen."));}finally{recorder.release();recorder=null;}
         JSObject result=new JSObject();if(!discard&&recording!=null){result.put("base64",Base64.encodeToString(Net.read(new FileInputStream(recording),Net.MAX_BYTES),Base64.NO_WRAP));result.put("mimeType","audio/mp4");}if(recording!=null)recording.delete();recording=null;call.resolve(result);
     }catch(Exception e){discardRecording();call.reject(safeError(e));}}
+    @PluginMethod public void pauseRecording(PluginCall call){try{if(recorder==null)throw new IOException(tr("Aufnahme beendet"));recorder.pause();call.resolve();}catch(Exception e){call.reject(safeError(e));}}
+    @PluginMethod public void resumeRecording(PluginCall call){try{if(recorder==null)throw new IOException(tr("Aufnahme beendet"));recorder.resume();call.resolve();}catch(Exception e){call.reject(safeError(e));}}
+    @PluginMethod public void recordingLevel(PluginCall call){try{JSObject result=new JSObject();result.put("level",recorder==null?0:Math.min(1.0,recorder.getMaxAmplitude()/32768.0));call.resolve(result);}catch(Exception e){call.resolve(new JSObject().put("level",0));}}
     private void discardRecording(){if(recorder!=null){try{recorder.stop();}catch(Exception ignored){}recorder.release();recorder=null;}if(recording!=null)recording.delete();recording=null;}
     @Override protected void handleOnPause(){if(recorder!=null){discardRecording();announce("recordingInterrupted",new JSObject());}}
     @Override protected void handleOnDestroy(){discardRecording();executor.shutdownNow();}

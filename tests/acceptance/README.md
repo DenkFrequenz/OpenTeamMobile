@@ -48,6 +48,33 @@ The 13 server cases include real model replies, routine execution, an MCP calcul
 
 The five additional native cases cover encrypted storage, tamper detection, PDF output, file saving, microphone access and TLS errors. One test occupies all four HTTP workers with deliberately unresponsive requests, saves through the native bridge and recreates the Activity. The saved value must survive. The TLS negative test expects `https://10.0.2.2:18787` not to match the certificate.
 
+## Focused recording and notification checks
+
+`VoiceNotificationAcceptanceTest` uses the real Android recorder and background receiver with a synthetic protocol fixture. It does not call OpenAI. Build and install the signed release and its instrumentation APK as described above, then start `node tests/fixture-server.mjs` on the host.
+
+Use this synthetic content for the untracked `acceptance-input.json`:
+
+```json
+{
+  "dedicatedTestServer": true,
+  "serverUrl": "http://127.0.0.1:19889",
+  "username": "tester",
+  "password": "test-password"
+}
+```
+
+Copy the file to the same external app directory and run:
+
+```bash
+adb reverse tcp:19889 tcp:19889
+adb shell pm grant de.openteam.mobile.publicapp android.permission.RECORD_AUDIO
+adb shell pm grant de.openteam.mobile.publicapp android.permission.POST_NOTIFICATIONS
+adb shell am instrument -w -e class de.openteam.mobile.VoiceNotificationAcceptanceTest \
+  de.openteam.mobile.publicapp.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+These three tests verify encoded audio duration across pause and resume, read notification removal while preserving unread chats, and protection against stale read receipts. Use a disposable emulator with Android API 33 or later for the notification permission command.
+
 ## Interpret results
 
 Use the instrumentation result `OK (… tests)` as the success criterion. The adb exit code alone is insufficient.
