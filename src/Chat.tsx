@@ -15,7 +15,7 @@ import {
   Paperclip,
   Pin,
   Pencil,
-  Send,
+  ArrowUp,
   Square,
   Trash2,
   X,
@@ -534,7 +534,7 @@ export function Chat({ onScreen }: { onScreen: (id: string) => void }) {
                   disabled={a.busy || !!uploading}
                   aria-label={t("Nachricht senden")}
                 >
-                  <Send size={20} />
+                  <ArrowUp size={23} strokeWidth={2.25} />
                 </button>
               ) : (
                 <IconButton

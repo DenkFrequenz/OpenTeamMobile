@@ -268,7 +268,7 @@ test("Rückfragen, Mehrfachauswahl und Geheimnisse nutzen die richtigen Endpunkt
   await page
     .getByRole("button", { name: "Antwort senden", exact: true })
     .click();
-  await expect(page.getByText("Beantwortet: research code")).toBeVisible();
+  await expect(page.locator(".question-result")).toContainText("Recherche · Code");
   await request.post(`${fixture}/__test/inject`, {
     data: {
       metadata: {

@@ -210,6 +210,17 @@
   -webkit-touch-callout: none;
   user-select: none;
 }
+.chat-preview .markdown-preview :is(strong, em, code, del) {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+.markdown-preview strong {
+  font-weight: 750;
+}
+.chat-preview .markdown-preview em {
+  font-style: italic;
+}
 .list-search-dock {
   flex-shrink: 0;
   width: 100%;
@@ -671,6 +682,157 @@
   min-height: 40px;
   height: 40px;
 }
+.message.has-question {
+  width: min(94%, 720px);
+}
+.question-card {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.bubble > .question-card:not(:first-child) {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.question-card .question-prompt {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.question-form,
+.question-custom {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.question-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.question-option {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--text);
+  cursor: pointer;
+  text-align: center;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.question-option::after {
+  content: "";
+}
+.question-option.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+}
+.question-option.danger {
+  color: var(--danger);
+}
+.question-option:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.question-option :is(input[type="radio"], input[type="checkbox"]) {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: none;
+}
+.question-option input[type="checkbox"] {
+  border-radius: 4px;
+}
+.question-option input:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--panel);
+}
+.question-option small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.question-custom .field {
+  margin: 0;
+}
+.question-custom .field-label {
+  justify-content: center;
+}
+.question-card .question-help {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.question-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 4px;
+}
+.question-actions .button {
+  justify-content: center;
+  min-height: 44px;
+  min-width: 0;
+  padding: 10px 8px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+}
+.question-result {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 0.84rem;
+}
+.question-result svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.question-state {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.question-result p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 400px) {
+  .question-options.short-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .question-options.short-options > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
 .composer-wrap {
   background: transparent;
   border: 0;
@@ -684,13 +846,30 @@
 }
 .composer textarea {
   font-size: 0.84rem;
+  min-height: 44px;
+}
+.composer .icon-button,
+.composer .send-button {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.composer .send-button svg {
+  display: block;
 }
 .voice-composer {
   align-items: center;
   gap: 6px;
 }
 .voice-composer .icon-button {
-  flex: 0 0 42px;
+  flex: 0 0 44px;
   height: 44px;
   padding: 0;
   display: grid;

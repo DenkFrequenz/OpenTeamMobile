@@ -29,3 +29,5 @@ Screenshots should show the actual app using synthetic data. Check account detai
 ## Submitting a change
 
 Explain the problem, the resulting behavior and how it was checked. Include relevant screenshots for visual changes. Contributions are distributed under this project's license.
+
+For a change users will notice, add a short entry to [CHANGELOG.md](CHANGELOG.md). Describe the fixed problem or improved behavior in plain language. Each release should link to that history and highlight its main changes on the repository home page.

@@ -1,5 +1,7 @@
 import { t, locale } from "./locale";
 import { RichCards } from "./RichCards";
+import { projectRichMessage } from "../vendor/packages/product-core/src/rich-messages";
+import { markdownToPlainText } from "../vendor/packages/contracts/src/message-preview";
 import { DeletionDialog } from "./DeletionDialog";
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -221,13 +223,21 @@ export function Message({
     s = getState(),
     bot = s.bootstrap?.bots.find((b) => b.id === message.senderBotId),
     m = metadata(message);
+  const question = projectRichMessage(message);
+  const isQuestion = question?.kind === "widget";
+  const content =
+    isQuestion &&
+    markdownToPlainText(message.content) ===
+      markdownToPlainText(question.widget.prompt)
+      ? ""
+      : message.content;
   const replyId = typeof m.replyTo === "string" ? m.replyTo : null;
   const parent = replyId
     ? s.messages[message.channelId]?.find((x) => x.id === replyId)
     : null;
   return (
     <article
-      className={`message ${mine ? "mine" : message.sender === "system" ? "system" : "theirs"}`}
+      className={`message ${mine ? "mine" : message.sender === "system" ? "system" : "theirs"}${isQuestion ? " has-question" : ""}`}
       data-message-id={message.id}
     >
       <div className="message-name">
@@ -241,7 +251,7 @@ export function Message({
             {parent.content.slice(0, 180)}
           </blockquote>
         ) : null}
-        <Markdown text={message.content} />
+        {content ? <Markdown text={content} /> : null}
         {attachments(message).map((a) => (
           <FileCard key={a.assetId} asset={a} />
         ))}

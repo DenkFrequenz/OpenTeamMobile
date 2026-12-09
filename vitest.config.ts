@@ -4,7 +4,7 @@ export default mergeConfig(
   vite,
   defineConfig({
     test: {
-      include: ["tests/**/*.test.ts"],
+      include: ["tests/**/*.test.{ts,tsx}"],
       environment: "node",
       maxWorkers: 2,
       minWorkers: 1,

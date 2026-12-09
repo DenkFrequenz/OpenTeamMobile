@@ -3,10 +3,8 @@ import { useState } from "react";
 import { Monitor } from "lucide-react";
 import type { ChannelMessageView } from "./model";
 import { metadata } from "./model";
-import {
-  projectRichMessage,
-  widgetResponseValue,
-} from "../vendor/packages/product-core/src/rich-messages";
+import { projectRichMessage } from "../vendor/packages/product-core/src/rich-messages";
+import { QuestionCard } from "./QuestionCard";
 import {
   parseUserForm,
   formFieldIsSecret,
@@ -29,7 +27,6 @@ export function RichCards({
     projected = projectRichMessage(message),
     a = useAction();
   const [value, setValue] = useState(""),
-    [selected, setSelected] = useState<ReadonlySet<string>>(new Set()),
     [fields, setFields] = useState<Record<string, string | boolean>>({});
   let form: UserForm | null = null,
     draft: ExternalDraft | null = null,
@@ -60,93 +57,10 @@ export function RichCards({
       />
     );
   if (!projected && !form && !draft) return null;
+  if (projected?.kind === "widget")
+    return <QuestionCard messageId={message.id} question={projected} />;
   return (
     <div className="rich-actions">
-      {projected?.kind === "widget" ? (
-        projected.state !== "active" ? (
-          <p className="subtle">
-            {projected.state === "responded"
-              ? `Beantwortet: ${projected.respondedValue}`
-              : t("\u00DCbersprungen")}
-          </p>
-        ) : (
-          <>
-            <strong>{projected.widget.prompt}</strong>
-            {projected.widget.helpText ? (
-              <p>{projected.widget.helpText}</p>
-            ) : null}
-            <div className="choice-buttons">
-              {projected.widget.options.map((o, i) =>
-                projected.widget.multiSelect ? (
-                  <label className="toggle-row" key={i}>
-                    <span>
-                      {o.label}
-                      {o.description ? <small>{o.description}</small> : null}
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={selected.has(o.value ?? o.label)}
-                      onChange={(e) => {
-                        const next = new Set(selected);
-                        if (e.target.checked) next.add(o.value ?? o.label);
-                        else next.delete(o.value ?? o.label);
-                        setSelected(next);
-                      }}
-                    />
-                  </label>
-                ) : (
-                  <Button
-                    key={i}
-                    variant="secondary"
-                    busy={a.busy}
-                    onClick={() =>
-                      void change(() =>
-                        api().respondToWidget(message.id, o.value ?? o.label),
-                      )
-                    }
-                  >
-                    {o.label}
-                  </Button>
-                ),
-              )}
-            </div>
-            {projected.widget.allowCustom || projected.widget.multiSelect ? (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void change(() =>
-                    api().respondToWidget(
-                      message.id,
-                      widgetResponseValue(projected.widget, selected, value),
-                    ),
-                  );
-                }}
-              >
-                {projected.widget.allowCustom ? (
-                  <input
-                    aria-label={t("Eigene Antwort")}
-                    value={value}
-                    maxLength={20000}
-                    onChange={(e) => setValue(e.target.value)}
-                  />
-                ) : null}
-                <Button
-                  busy={a.busy}
-                  disabled={!value.trim() && !selected.size}
-                >
-                  {t("Antwort senden")}
-                </Button>
-              </form>
-            ) : null}
-            <Button
-              variant="ghost"
-              onClick={() => void change(() => api().dismissWidget(message.id))}
-            >
-              {t("\u00DCberspringen")}
-            </Button>
-          </>
-        )
-      ) : null}
       {projected?.kind === "secret-request" ? (
         projected.provided ? (
           <p className="subtle">{t("Zugangsdaten \u00FCbermittelt.")}</p>

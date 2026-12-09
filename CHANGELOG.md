@@ -1,4 +1,21 @@
-# Release notes
+# Changelog
+
+## 1.0.2
+
+### Fixed
+
+* Chat previews now display bold, italic and other inline formatting without showing Markdown markers.
+* Question cards no longer repeat the same question above the choices.
+* Completed questions show readable answer labels instead of internal option values.
+
+### Improved
+
+* Question cards use consistent spacing and aligned choices. Select an answer, then confirm with Send answer. Multiple selections remain supported.
+* Choose Custom answer to open a labeled text field. A failed submission keeps your answer available for retry.
+* Message and recording controls use a centered upward arrow in a round send button with even padding inside the composer.
+* The repository home page now links directly to this changelog and highlights changes in the latest release.
+
+Compatibility baseline: OpenTeam 0.0.20, API protocol 2 and the included server extensions. See the [validation report](VALIDATION.md) for completed checks and the earlier live OpenAI test baseline.
 
 ## 1.0.1
 

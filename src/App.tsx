@@ -70,6 +70,7 @@ import { BotEditor, GroupEditor, Tasks } from "./Team";
 import { Team } from "./TeamRoster";
 import { Settings, applyPreferences, type Preferences } from "./Settings";
 import { Chat } from "./Chat";
+import { MarkdownPreview } from "./MarkdownPreview";
 import { Screen } from "./Screen";
 import { Home } from "./Home";
 function ChatRow({
@@ -243,14 +244,15 @@ function Inbox({ onScreen }: { onScreen: (id: string) => void }) {
                         </time>
                       </div>
                       <div className="row-between">
-                        <p>
+                        <p className="chat-preview">
                           {d?.content ? (
                             <>
                               <em>{t("Entwurf:") + " "}</em>
-                              {d.content}
+                              <MarkdownPreview text={d.content} />
                             </>
+                          ) : last?.content ? (
+                            <MarkdownPreview text={last.content} />
                           ) : (
-                            last?.content ||
                             bot?.title ||
                             c.description ||
                             t("Eine neue Unterhaltung beginnen")

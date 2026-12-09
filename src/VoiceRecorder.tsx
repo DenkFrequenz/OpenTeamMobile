@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LoaderCircle, Mic, Pause, Play, Send, Trash2 } from "lucide-react";
+import { ArrowUp, LoaderCircle, Mic, Pause, Play, Trash2 } from "lucide-react";
 import { api } from "./store";
 import { friendlyError, fromBase64, isNative, native } from "./platform";
 import { t } from "./locale";
@@ -318,7 +318,7 @@ export function VoiceRecorder({
           {phase === "sending" || phase === "starting" ? (
             <LoaderCircle className="spin" size={21} />
           ) : (
-            <Send size={21} />
+            <ArrowUp size={23} strokeWidth={2.25} />
           )}
         </IconButton>
       </div>

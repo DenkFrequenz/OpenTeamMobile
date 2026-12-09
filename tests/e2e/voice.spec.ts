@@ -184,6 +184,28 @@ for (const design of ["aurora", "botanik"]) {
         .locator(".voice-composer")
         .evaluate((e) => ({ width: e.clientWidth, scroll: e.scrollWidth }));
       expect(bounds.scroll).toBeLessThanOrEqual(bounds.width + 1);
+      const send = await page
+        .locator(".voice-composer .send-button")
+        .evaluate((e) => {
+          const box = e.getBoundingClientRect(),
+            icon = e.querySelector("svg")!.getBoundingClientRect();
+          const parent = e.parentElement!.getBoundingClientRect();
+          return {
+            width: box.width,
+            height: box.height,
+            radius: getComputedStyle(e).borderRadius,
+            dx: (icon.left + icon.right - box.left - box.right) / 2,
+            dy: (icon.top + icon.bottom - box.top - box.bottom) / 2,
+            top: box.top - parent.top,
+            bottom: parent.bottom - box.bottom,
+            right: parent.right - box.right,
+          };
+        });
+      expect(send.width).toBe(send.height);
+      expect(send.radius).toBe("50%");
+      expect(Math.abs(send.dx) + Math.abs(send.dy)).toBeLessThan(1);
+      expect(Math.abs(send.top - send.bottom)).toBeLessThan(1);
+      expect(Math.abs(send.right - send.bottom)).toBeLessThan(1);
       const buttons = await page
         .locator(".voice-composer button")
         .evaluateAll((elements) =>
