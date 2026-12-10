@@ -361,7 +361,7 @@ async function reconnect(current: number) {
     if (version.apiProtocolVersion !== OPENTEAM_API_PROTOCOL_VERSION)
       throw new Error(
         t(
-          "Dieser Server verwendet Protokoll {n0}. Die App unterst\u00FCtzt Protokoll {n1} (OpenTeam v0.0.20).",
+          "Dieser Server verwendet Protokoll {n0}. Die App unterst\u00FCtzt Protokoll {n1} (OpenTeam v0.0.21).",
           { n0: version.apiProtocolVersion, n1: OPENTEAM_API_PROTOCOL_VERSION },
         ),
       );
@@ -798,17 +798,31 @@ export async function upload(file: File): Promise<AssetRef> {
     throw new Error(t("Das Konto wurde w\u00E4hrend des Uploads gewechselt."));
   return result;
 }
-export async function assetBlob(a: AssetRef) {
+export async function assetBlob(a: AssetRef, options: { preview?: boolean; signal?: AbortSignal } = {}) {
   const s = state.session;
+  const current = generation;
   if (!s) throw new Error(t("Bitte anmelden."));
-  const r = await platformFetch(api().assetUrl(a), {
-    headers: { authorization: `Bearer ${s.token}` },
-  });
+  const original = api().assetUrl(a);
+  const init = { headers: { authorization: `Bearer ${s.token}` }, signal: options.signal };
+  let url = original;
+  if (options.preview && ["image/jpeg", "image/png", "image/webp"].includes(a.mimeType)) {
+    const preview = new URL(original);
+    preview.pathname += "/preview";
+    preview.search = "width=256&height=256&fit=contain";
+    url = preview.toString();
+  }
+  let r = await platformFetch(url, init);
+  if (url !== original && [404, 415].includes(r.status)) {
+    await r.body?.cancel();
+    r = await platformFetch(original, init);
+  }
   if (!r.ok)
     throw new Error(
       t("Datei konnte nicht geladen werden ({n0}).", { n0: r.status }),
     );
-  return r.blob();
+  const blob = await r.blob();
+  if (current !== generation) throw new Error(t("Die Verbindung wurde gewechselt. Bitte erneut versuchen."));
+  return blob;
 }
 export function sortedChannels(archived = false) {
   return [...(state.bootstrap?.channels ?? [])]

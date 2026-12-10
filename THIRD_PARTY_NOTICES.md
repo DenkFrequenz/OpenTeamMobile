@@ -1,6 +1,6 @@
 # Third party notices
 
-OpenTeam sources are from version 0.0.20, commit `3c7cb2297e6175a49c2aa725030422b1d316f7d9`, under GNU GPL version 3. Copyright belongs to the respective contributors. Original terms are in `vendor/LICENSE`. The client core, contracts and rendering logic are reused; the Android interface and Java bridge are additional work.
+OpenTeam sources are from version 0.0.21, commit `3318520cfe6559d9f50a25ba9841115cd6f26648`, under GNU GPL version 3. Copyright belongs to the respective contributors. Original terms are in `vendor/LICENSE`. The client core, contracts and rendering logic are reused; the Android interface and Java bridge are additional work.
 
 noVNC 1.6.0 uses MPL 2.0 with additional component licenses. Its source is under `vendor/novnc`, with original notices in that directory. The video decoder probe has a timeout and tolerates failure. Build resolution uses the included sources.
 

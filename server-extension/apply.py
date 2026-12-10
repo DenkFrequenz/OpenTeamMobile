@@ -8,9 +8,11 @@ import json
 from pathlib import Path
 import subprocess
 
-REVISION = "3c7cb2297e6175a49c2aa725030422b1d316f7d9"
+REVISION = "3318520cfe6559d9f50a25ba9841115cd6f26648"
 HERE = Path(__file__).resolve().parent
 FILES = {
+    "fetch-provider.test.integrated.ts": "apps/computer/test/fetch-provider.test.ts",
+    "search-provider.test.integrated.ts": "apps/computer/test/search-provider.test.ts",
     "shared-vault.ts": "apps/server/src/services/shared-vault.ts",
     "totp.ts": "apps/server/src/services/totp.ts",
     "api-service.ts": "apps/server/src/services/api-service.ts",
@@ -29,7 +31,6 @@ FILES = {
     "vault-instructions.ts": "apps/computer/src/vault-instructions.ts",
     "search-provider.integrated.ts": "apps/computer/src/search-provider.ts",
     "fetch-provider.integrated.ts": "apps/computer/src/fetch-provider.ts",
-    "delivery-guard.ts": "apps/computer/src/runtime/delivery-guard.ts",
     "../vendor/packages/contracts/src/web-search.ts": "packages/contracts/src/web-search.ts",
     "shared_api.py": "mobile-tools/shared_api.py",
     "shared_totp.py": "mobile-tools/shared_totp.py",
@@ -53,10 +54,6 @@ def prepare(root):
             raise ValueError(f"Upstream source differs: {file}")
         updates[file] = value.replace(old, new).encode()
 
-    replace("apps/computer/src/runtime/events.ts", "  active.sentMessageCount += 1;",
-            "  active.lastDeliveredAssistantOrdinal = active.assistantOrdinal;\n  active.sentMessageCount += 1;")
-    replace("apps/computer/src/runtime/types.ts", "  assistantOrdinal: number;",
-            "  assistantOrdinal: number;\n  lastDeliveredAssistantOrdinal?: number;")
     # Native deployment defaults must not bind the Docker service only to its own loopback.
     replace("apps/computer/src/main.ts", 'process.env.OPENTEAM_COMPUTER_HOST ?? "127.0.0.1"',
             'process.env.OPENTEAM_COMPUTER_HOST ?? "0.0.0.0"')

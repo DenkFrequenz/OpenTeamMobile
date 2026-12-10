@@ -12,9 +12,10 @@ export function withModelFallback(stream:any, candidates:()=>Promise<any[]>, res
         const refs=await candidates();
         const choices=[{model,reasoning:undefined,ref:null},...refs.filter(r=>`${r.providerId}/${r.modelId}`!==`${model.provider}/${model.id}`).map(ref=>({model:null,ref,reasoning:ref.reasoning}))];
         for(let index=0;index<choices.length;index++){
-          try{active=choices[index].model??resolve(choices[index].ref);}catch{continue;}
+          const choice=choices[index]; if(!choice)continue;
+          try{active=choice.model??resolve(choice.ref);}catch{continue;}
           if(index&&context.messages.some((m:any)=>Array.isArray(m.content)&&m.content.some((c:any)=>c.type==='image'))&&!active.input.includes('image'))continue;
-          const opts=index?{...options,...optionsFor(active,choices[index].reasoning),apiKey:undefined,headers:undefined,sessionId:undefined}:options;
+          const opts=index?{...options,...optionsFor(active,choice.reasoning),apiKey:undefined,headers:undefined,sessionId:undefined}:options;
           const buffered:AssistantMessageEvent[]=[];let emitted=false;let failed:AssistantMessageEvent|undefined;
           try {
             const input=await stream(active,context,opts);

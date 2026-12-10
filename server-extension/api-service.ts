@@ -26,7 +26,7 @@ export function apiTarget(baseUrl:string,path:string='') {
   return url;
 }
 export function normalizeApiFields(fields:Record<string,string>) {
-  const next={...fields};
+  const next:Record<string,string>&{baseUrl:string;authName:string;authType:string;key:string;username:string}={...fields,baseUrl:fields.baseUrl??'',authName:fields.authName??'',authType:fields.authType??'',key:fields.key??'',username:fields.username??''};
   if(next.service==='2captcha') {
     if(!next.key)return fail('Bitte den 2Captcha-Schlüssel eingeben.');
     return {...next,baseUrl:'https://api.2captcha.com',authType:'body',testPath:'getBalance'};

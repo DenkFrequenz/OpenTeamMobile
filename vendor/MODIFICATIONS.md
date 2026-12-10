@@ -2,9 +2,9 @@
 
 ## OpenTeam
 
-The OpenTeam sources come from version 0.0.20, commit `3c7cb2297e6175a49c2aa725030422b1d316f7d9`, under GNU GPL version 3 only.
+The OpenTeam sources come from version 0.0.21, commit `3318520cfe6559d9f50a25ba9841115cd6f26648`, under GNU GPL version 3 only.
 
-The client core, contracts and rendering logic support this independent Android interface. The web provider contracts also include Tavily support implemented in the server extensions. Other server modifications are documented separately in [the extension guide](../server-extension/README.md) and applied by its script.
+The client core, contracts and rendering logic support this independent Android interface. Compatibility exports preserve the Android client type and its plain text and rich message imports. Incremental response handling follows upstream 0.0.21. The web provider contracts also include Tavily support implemented in the server extensions. Other server modifications are documented separately in [the extension guide](../server-extension/README.md) and applied by its script.
 
 ## noVNC
 

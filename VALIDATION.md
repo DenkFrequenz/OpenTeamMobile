@@ -2,56 +2,44 @@
 
 ## Release identity
 
-The current release is **Open Team Mobile 1.0.2**. The package version and Android version name are 1.0.2, with Android version code 8. The application ID is `de.openteam.mobile.publicapp`.
+The current release is **Open Team Mobile 1.0.3**, Android version code **9**, application ID `de.openteam.mobile.publicapp`. It uses the same signing certificate as the preceding public releases. The setup assistant starts without a configured server, account or provider key.
 
-The APK uses the same signing identity as the first public release. The setup assistant starts without a configured server, account or provider key. Support links open this repository's Issues.
+## OpenTeam 0.0.21 integration
 
-## Current release checks
+The tested baseline is **OpenTeam 0.0.21 with API protocol 2**, commit `3318520cfe6559d9f50a25ba9841115cd6f26648`, with the included server extensions.
 
-* All 60 unit tests passed, including formatted previews, literal punctuation and removal of interactive links and remote images from previews.
-* TypeScript checks and the Vite production build passed.
-* All 60 production browser cases passed, including setup, chats, questions, recording, six themes, narrow screens and large text.
-* Six new browser cases cover formatted chat previews, selection followed by explicit confirmation, duplicate question removal, custom answers, retry after a failed submission, multiple selections, skipping and question layout in dark and light themes.
-* Recording layout checks verify a circular send button, a centered icon and equal insets in the composer at standard phone width, 320 pixels with large text and landscape dimensions.
-* Visual inspection checked question spacing and recording controls in dark and light themes. The existing recording cases also passed for pause and resume, direct sending, discard, retry after a transcription error, leaving a chat during transcription and the recording limit.
-* Android unit tests, release lint and the signed release build passed.
-* The APK signature was verified. Its 13 web assets match the tested production build byte for byte.
-* Source files and every unpacked APK file were checked for credential patterns and known personal activation data and server references. No matches were found.
+* The server, computer runtime and worker passed TypeScript checks and production builds.
+* All 52 targeted runtime tests passed, including final reply delivery after progress messages, fallback model routing and web provider adapters.
+* All 8 Python service helper tests and 10 native maintenance unit tests passed.
+* The public extension installer passed its clean source check and applied to the pinned upstream revision.
+* A database copy was migrated before the live update. The migration adds the optional plugin account identity field. Counts of accounts, sessions, agents, chats, messages, routines and runs were preserved.
+* After the native server update, its health endpoint reported ready for the API, database, queue, computer and inference, with transcription configured.
+* Authenticated HTTPS checks covered full and incremental bootstrap responses, chat history, the 23 entry plugin catalog including Home Assistant and X, transcription language discovery, the shared vault and model settings. An unauthenticated bootstrap request was rejected.
+* A temporary image verified the real native image codec, preview route and original download. The 1,770,843 byte original produced a 34,100 byte preview. The temporary asset was removed afterward.
 
-The current browser checks use a local protocol fixture with synthetic data. They do not call a model provider. The new version has not been validated on every physical device.
+## App checks
 
-## Recording and notification baseline
+* All **63 unit tests** passed, including incremental response reconstruction, recovery from an invalid delta and cache isolation between accounts.
+* All **65 production browser cases** passed. These cover setup, chats, questions, recording, six themes, small screens and large text.
+* New browser cases verify compact completed questions in dark and light themes, standard and narrow displays, large text and landscape. They also cover model specific transcription languages, retaining a custom language, account checks and expired authorization, new marketplace entries, and fetching a thumbnail before the original image.
+* TypeScript checks, the production web build, Android unit tests, release lint and the signed APK build passed.
+* All **13 packaged web assets** match the tested production build byte for byte.
+* The public source and unpacked APK passed checks for credential patterns and known personal configuration. No private connection or activation data was found.
 
-Version 1.0.1 passed three instrumentation tests on an Android API 35 emulator using its signed release APK. They exercised actual audio encoding with pause and resume, removal of read notifications through the real background receiver, preservation of other unread chats, suppression in the visible chat and monotonic read markers. Native recording and notification code is unchanged in 1.0.2; those instrumentation tests were not repeated for this interface update.
+## Scope and limits
 
-## Earlier functional baseline
+The browser cases use a local server fixture. The separate live HTTPS checks use the updated native server. This release does not claim that every external provider or every Android device was tested. Home Assistant, X and other integrations still require the operator's own accounts and configuration. Their live external authorization flows were not exercised in this release.
 
-The integration test server for the first release reported **OpenTeam 0.0.20**, API protocol **2**, on the stable channel. Its upstream source is pinned to commit `3c7cb2297e6175a49c2aa725030422b1d316f7d9` and includes the supplied server extensions. The real provider tests used **OpenAI GPT 5.4**.
+The existing native recording and notification code was not changed. Its Android API 35 instrumentation baseline remains the three tests documented for release 1.0.1. The earlier real OpenAI conversation, model probe and Activity recreation tests used OpenTeam 0.0.20; no new model conversation was charged for this update.
 
-Three native acceptance tests ran against that separate server with a real OpenAI provider. They covered the setup assistant, an actual model probe, saving the existing model configuration, a new agent conversation with a fresh provider reply, and draft persistence after Android Activity recreation. Fallback models were disabled for that conversation test. Those live provider tests were not repeated for 1.0.1 or 1.0.2.
+A complete fresh deployment of every Docker image on an unrelated server is outside this baseline. Native maintenance requires its own compatible host setup. Vite still reports the size of the main JavaScript bundle; Android lint reports no errors.
 
-The first release also passed 8 server helper tests, 10 optional computer maintenance tests and help overlay spacing checks in 96 combinations. The server extensions are unchanged in 1.0.2.
+## Release artifacts
 
-## Automation and limits
+Download [Open Team Mobile 1.0.3](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.3). The adjacent checksum file identifies the APK and matching public source archive.
 
-The repository includes GitHub Actions for web, server helper and Android checks. Completed runs are recorded on the [Actions page](https://github.com/DenkFrequenz/OpenTeamMobile/actions). See the [automation guide](automation/README.md).
+APK SHA256: `3e1622b30e92454baaedffcbaeb2b45b81a3d5315f89f55bf2b72555fafb7754`
 
-A complete fresh deployment of every Docker image on an unrelated Linux server is outside the integration baseline. Native computer maintenance requires its own compatible host setup.
+Signing certificate SHA256: `c790e01531d25ee08588f026d531bf39ba558f99556c4e683fdebe0533610ed9`
 
-Vite reports the size of the main JavaScript bundle. Android lint reports no errors and six warnings concerning available dependency updates, orientation locking and unused Capacitor resources.
-
-## Release artifact
-
-Download `OpenTeamMobile1.0.2.apk` from the [release page](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.2). The adjacent checksum file identifies the exact APK and source archive.
-
-APK SHA256:
-
-```text
-fcebe91eaf6e48665d5ca687347a616db354255a7f1a2a036a827816343db7f5
-```
-
-Signing certificate SHA256:
-
-```text
-c790e01531d25ee08588f026d531bf39ba558f99556c4e683fdebe0533610ed9
-```
+GitHub checks are available on the [Actions page](https://github.com/DenkFrequenz/OpenTeamMobile/actions).

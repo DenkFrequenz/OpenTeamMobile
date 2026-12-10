@@ -185,6 +185,25 @@ function Configure({
         {connection.statusMessage ??
           t("Verbindung und Zugangsdaten verwalten.")}
       </p>
+      {connection.accountDetails ? (
+        <Section title={t("Verbundenes Konto")}>
+          <dl className="account-details">
+            <div><dt>{t("Anmeldemethode")}</dt><dd>{pluginText(connection.accountDetails.method)}</dd></div>
+            {connection.accountDetails.verifiedIdentity ? <div><dt>{t("Bestätigtes Konto")}</dt><dd>{connection.accountDetails.verifiedIdentity}</dd></div> : null}
+            {connection.accountDetails.verifiedDestination ? <div><dt>{t("Bestätigtes Ziel")}</dt><dd>{connection.accountDetails.verifiedDestination}</dd></div> : null}
+            {connection.accountDetails.configuredTarget ? <div><dt>{t("Eingerichtetes Ziel")}</dt><dd>{connection.accountDetails.configuredTarget}</dd></div> : null}
+          </dl>
+          {connection.status === "ready" && connection.accountDetails.canCheck ? (
+            <Button variant="secondary" busy={a.busy} onClick={() => void a.run(async () => {
+              await api().checkPluginAccount(connection.id);
+              onDone();
+            })}>{t("Konto prüfen")}</Button>
+          ) : null}
+        </Section>
+      ) : null}
+      {connection.status === "needs_auth" || connection.status === "revoked" ? (
+        <p role="status">{t("Bitte melde dich erneut beim Dienst an, um die Verbindung wiederherzustellen.")}</p>
+      ) : null}
       <ErrorBox error={a.error} />
       {config ? (
         <form
@@ -737,7 +756,7 @@ export function Connections({
                   >
                     <span>
                       <strong>{c.name}</strong>
-                      <small>{c.alias || c.statusMessage}</small>
+                      <small>{c.accountDetails?.verifiedIdentity || c.accountDetails?.verifiedDestination || c.alias || c.statusMessage}</small>
                     </span>
                     <Badge tone={c.status === "ready" ? "good" : "warn"}>
                       {c.status === "ready"

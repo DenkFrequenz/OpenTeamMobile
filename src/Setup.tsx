@@ -115,7 +115,7 @@ export function Setup() {
                 {step >= 3 ? (
                   <p>
                     {t(
-                      "Die App ist für OpenTeam 0.0.20 mit Protokoll 2 ausgelegt. Für Tresor, Modelltests und weitere Zusatzfunktionen installiere auch die Server-Erweiterungen aus dem Quellcodepaket. Die Anleitung steht dort im Ordner server-extension.",
+                      "Die App ist für OpenTeam 0.0.21 mit Protokoll 2 ausgelegt. Für Tresor, Modelltests und weitere Zusatzfunktionen installiere auch die Server-Erweiterungen aus dem Quellcodepaket. Die Anleitung steht dort im Ordner server-extension.",
                     )}
                   </p>
                 ) : null}

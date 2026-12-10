@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.3
+
+* Update the client core, contracts and server extensions to OpenTeam 0.0.21, API protocol 2.
+* Display completed questions compactly with the question, selected answer and status aligned.
+* Support incremental chat responses while isolating caches between accounts and handling older full responses.
+* Load small image previews in conversations and fetch the original when opened or downloaded.
+* Show verified account identity, connection method and configured target. Check supported accounts and show when another sign in is required.
+* Support Home Assistant, X and the updated T3 Code connection information through the server marketplace. Each service still requires its own setup.
+* Offer transcription languages for the selected provider and model, while retaining manual language codes.
+* Preserve shared vaults, TOTP, custom services, fallback models and reply language. Use the upstream final reply delivery fix without applying the older duplicate patch.
+
+Compatibility baseline: OpenTeam 0.0.21, API protocol 2 and the included server extensions. See [validation](VALIDATION.md) for the actual test scope.
+
 ## 1.0.2
 
 ### Fixed

@@ -1,0 +1,181 @@
+import { expect, test } from "bun:test";
+import type { FetchProvider } from "@openteam/contracts/web-search";
+import { FetchProviderClient } from "../src/fetch-provider";
+import { publicWebUrl } from "../src/public-web-url";
+import { WebTools } from "../src/web-tools";
+import { SearchProviderClient } from "../src/search-provider";
+import { serverFetchConfiguration } from "../src/search-settings";
+const url = "https://example.com/page",
+  key = "synthetic-fetch-key";
+const validate = async (value: string) => publicWebUrl(value);
+type Case = {
+  endpoint: string;
+  auth: [string, string];
+  body: unknown;
+  success: () => Response;
+  pageFailure: () => Response;
+  finalUrl: string;
+};
+const finalUrl = "https://example.com/final";
+// Response shapes follow each provider's documented examples (2026-09).
+const CASES: Record<Exclude<FetchProvider, "builtin">, Case> = {
+  tavily: {
+    endpoint: "https://api.tavily.com/extract",
+    auth: ["authorization", `Bearer ${key}`],
+    body: { urls: [url], format: "markdown", extract_depth: "basic" },
+    success: () => Response.json({ results: [{ url: finalUrl, raw_content: "# Page\n" + key }] }),
+    pageFailure: () => Response.json({ results: [], failed_results: [{ url, error: "Not found" }] }),
+    finalUrl,
+  },
+
+  firecrawl: {
+    endpoint: "https://api.firecrawl.dev/v2/scrape",
+    auth: ["authorization", `Bearer ${key}`],
+    body: { url, formats: ["markdown"], onlyMainContent: true, maxAge: 0, timeout: 45_000, skipTlsVerification: false },
+    success: () => Response.json({ success: true, data: { markdown: "# Page\n" + key, metadata: { sourceURL: url, url: finalUrl, statusCode: 200 } } }),
+    pageFailure: () => Response.json({ success: true, data: { markdown: "Not found", metadata: { url, statusCode: 404 } } }),
+    finalUrl,
+  },
+  exa: {
+    endpoint: "https://api.exa.ai/contents",
+    auth: ["x-api-key", key],
+    body: { urls: [url], text: true, maxAgeHours: 1, livecrawlTimeout: 15_000 },
+    success: () => Response.json({ results: [{ url: finalUrl, text: "# Page\n" + key }], statuses: [{ id: url, status: "success", source: "crawled" }] }),
+    pageFailure: () => Response.json({ results: [], statuses: [{ id: url, status: "error", error: { tag: "CRAWL_NOT_FOUND", httpStatusCode: 404 } }] }),
+    finalUrl,
+  },
+  parallel: {
+    endpoint: "https://api.parallel.ai/v1/extract",
+    auth: ["x-api-key", key],
+    body: { urls: [url], advanced_settings: { full_content: true, fetch_policy: { max_age_seconds: 600, timeout_seconds: 30 } } },
+    success: () => Response.json({ extract_id: "x", results: [{ url: finalUrl, title: "Page", full_content: "# Page\n" + key, excerpts: [] }], errors: [] }),
+    pageFailure: () => Response.json({ extract_id: "x", results: [], errors: [{ url, error_type: "fetch_error", http_status_code: 500, content: "Error fetching content" }] }),
+    finalUrl,
+  },
+};
+
+for (const [provider, spec] of Object.entries(CASES)) {
+  const client = (respond: () => Response, apiKey: string | undefined = key) =>
+    new FetchProviderClient(
+      () => ({ provider: provider as FetchProvider, apiKey }),
+      async (endpoint, init) => {
+        expect(init.redirect).toBe("error");
+        expect(init.signal).toBeInstanceOf(AbortSignal);
+        expect(endpoint).toBe(spec.endpoint);
+        expect(new Headers(init.headers).get(spec.auth[0])).toBe(spec.auth[1]);
+        expect(init.method).toBe("POST");
+        expect(JSON.parse(String(init.body))).toEqual(spec.body);
+        return respond();
+      },
+      validate
+    );
+  test(`${provider} uses its documented endpoint, auth and body and returns redacted content`, async () => {
+    const result = await client(spec.success).fetch(url);
+    expect(result).toMatchObject({ configured: true, provider, url: spec.finalUrl });
+    expect("text" in result && result.text).toStartWith("# Page");
+    expect(JSON.stringify(result)).not.toContain(key);
+    const web = await new WebTools(new SearchProviderClient(), client(spec.success)).fetch(url);
+    expect(web.content[0]!.text).toContain("# Page");
+  });
+  test(`${provider} reports page failures inside a successful response`, async () => {
+    await expect(client(spec.pageFailure).fetch(url)).rejects.toThrow(/Try another URL, or open the page with the browser tool/);
+  });
+  test(`${provider} explains request-level errors without echoing the key`, async () => {
+    for (const [status, hint] of [[401, "Check the API key"], [402, "quota"], [429, "rate limit"], [422, "couldn't read this page"], [500, "Retry later"]] as const) {
+      const error = await client(() => Response.json({ error: { message: `bad ${key}` } }, { status })).fetch(url).then(() => null, (e: Error) => e);
+      expect(error?.message).toContain(`HTTP ${status}`);
+      expect(error?.message).toContain(hint);
+      expect(error?.message).not.toContain(key);
+    }
+  });
+}
+
+test("Firecrawl notes truncated PDFs and reports sites it declines as refusals, not key problems", async () => {
+  const firecrawl = (respond: () => Response) =>
+    new FetchProviderClient(() => ({ provider: "firecrawl", apiKey: key }), async () => respond(), validate);
+  const pdf = (numPages: number, totalPages: number) => () =>
+    Response.json({ success: true, data: { markdown: "RFC text", metadata: { url, statusCode: 200, numPages, totalPages } } });
+  expect(await firecrawl(pdf(25, 194)).fetch(url)).toMatchObject({
+    note: "Firecrawl read only the first 25 of 194 PDF pages. Download the PDF with Shell and use Read for the rest.",
+  });
+  expect(await firecrawl(pdf(5, 5)).fetch(url)).not.toHaveProperty("note");
+  const web = await new WebTools(new SearchProviderClient(), firecrawl(pdf(25, 194))).fetch(url);
+  // The note stays in the details; the reference's result is only the URL heading and the page.
+  expect(web.content[0]!.text).toBe(`# Content from ${url}\n\nRFC text`);
+
+  const declined = () =>
+    Response.json({ success: false, error: "We apologize for the inconvenience but we do not support this site. If you are part of an enterprise, contact us." }, { status: 403 });
+  const refusal = await firecrawl(declined).fetch(url).then(() => null, (e: Error) => e);
+  expect(refusal?.message).toBe("Firecrawl doesn't fetch this site. Open the page with the browser tool instead.");
+  const forbidden = await firecrawl(() => Response.json({ success: false, error: "Forbidden" }, { status: 403 })).fetch(url).then(() => null, (e: Error) => e);
+  expect(forbidden?.message).toContain("Check the API key");
+});
+
+test("fetch defaults to built-in, can be turned off, and never sends a request without a key", async () => {
+  let requests = 0;
+  const request = async () => {
+    requests++;
+    throw new Error("unexpected request");
+  };
+  for (const configuration of [undefined, () => ({ provider: "builtin" as const })])
+    expect(await new FetchProviderClient(configuration, request).fetch(url)).toEqual({ configured: true, provider: "builtin" });
+  const off = await new FetchProviderClient(() => ({ provider: null }), request).fetch(url);
+  expect(off).toMatchObject({ configured: false, provider: null });
+  expect("message" in off && off.message).toContain("Web fetch is turned off");
+  for (const provider of ["exa", "parallel", "firecrawl"] as const) {
+    const result = new WebTools(new SearchProviderClient(), new FetchProviderClient(() => ({ provider }), request)).fetch(url);
+    await expect(result).rejects.toThrow("is selected but its API key is missing. No page was fetched");
+  }
+  await expect(
+    new WebTools(new SearchProviderClient(), new FetchProviderClient(() => ({ provider: null }), request)).fetch(url)
+  ).rejects.toThrow("Web fetch is turned off");
+  expect(requests).toBe(0);
+});
+test("external fetch sanitizes failures and honors cancellation and response bounds", async () => {
+  const provider = (name: "exa" | "firecrawl" | "parallel", respond: () => Promise<Response>) =>
+    new FetchProviderClient(() => ({ provider: name, apiKey: key }), respond, validate);
+  const failed = provider("exa", async () => { throw new Error(key); });
+  expect(String(await failed.fetch(url).catch((error) => error))).not.toContain(key);
+  // Provider pages share the built-in fetcher's 20 MiB bound (Firecrawl returned 7.5 MB for the WHATWG spec).
+  const large = provider("firecrawl", async () => Response.json({ success: true, data: { markdown: "x".repeat(7 * 1024 * 1024), metadata: { url, statusCode: 200 } } }));
+  expect(await large.fetch(url)).toMatchObject({ configured: true, provider: "firecrawl" });
+  await expect(provider("parallel", async () => new Response("x".repeat(20 * 1024 * 1024 + 1))).fetch(url)).rejects.toThrow(
+    "Parallel returned more than 20 MiB for this page, which is over the WebFetch limit."
+  );
+  await expect(provider("parallel", async () => new Response("not json")).fetch(url)).rejects.toThrow("returned an invalid response");
+  const abort = new AbortController();
+  abort.abort();
+  await expect(failed.fetch(url, abort.signal)).rejects.toThrow();
+  for (const invalid of ["http://localhost", "http://169.254.169.254", "https://user:pw@example.com", "file:///tmp/private"])
+    await expect(failed.fetch(invalid)).rejects.toThrow();
+});
+test("runtime fetch configuration defaults from server and observes provider changes", async () => {
+  let value = { provider: null as string | null, apiKey: null as string | null };
+  let reads = 0;
+  const configuration = serverFetchConfiguration("http://server", "test-control", async (input, init) => {
+    expect(input).toBe("http://server/api/internal/server-settings/web-fetch/credentials");
+    expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-control");
+    reads++;
+    return Response.json(value);
+  });
+  expect(await configuration()).toEqual({ provider: null, apiKey: undefined });
+  value = { provider: "builtin", apiKey: null };
+  expect(await configuration()).toEqual({ provider: "builtin", apiKey: undefined });
+  value = { provider: "firecrawl", apiKey: key };
+  expect(await configuration()).toEqual({ provider: "firecrawl", apiKey: key });
+  expect(reads).toBe(3);
+  value = { provider: "brave", apiKey: key };
+  await expect(configuration()).rejects.toThrow("settings could not be loaded");
+});
+
+test("a long page is cut inline at 100,000 characters with the reference marker, with no file", async () => {
+  const client = new FetchProviderClient(() => ({ provider: "exa", apiKey: key }), async () => Response.json({ results: [{ url, text: "Start\n" + "text ".repeat(25000) + key + "\nEnd" }] }), validate);
+  const result = await new WebTools(new SearchProviderClient(), client).fetch(url);
+  const text = result.content[0]!.text;
+  // The heading, the first 100,000 characters of the page, then the count of the lines left out.
+  expect(text).toBe(`# Content from ${url}\n\nStart\n${"text ".repeat(19_998)}text\n\n...[2 lines truncated]`);
+  expect(text).not.toContain(key);
+  expect(text).not.toContain("saved to");
+  expect(result.details).not.toHaveProperty("outputPath");
+  expect(result.details.characters).toBe("Start\n".length + 125_000 + "[redacted]\nEnd".length);
+});

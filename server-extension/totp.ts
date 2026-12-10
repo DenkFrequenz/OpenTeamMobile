@@ -17,7 +17,7 @@ export function decodeSecret(input: string): Buffer {
 }
 
 /** URI imports stay on this server; never fetch the supplied URI. */
-export function normalizeTotp(fields: Record<string,string>): Record<string,string> {
+export function normalizeTotp(fields: Record<string,string>): {totpEnabled:'false'} | {totpEnabled:'true';totpSecret:string;totpAlgorithm:string;totpDigits:string;totpPeriod:string} {
   if (!fields.totpEnabled || fields.totpEnabled === 'false') return { totpEnabled: 'false' };
   if (fields.totpEnabled !== 'true') throw new Error('Ungültige 2FA-Einstellung.');
   let secret = (fields.totpSecret || '').trim();
@@ -48,7 +48,7 @@ export function generateTotp(fields: Record<string,string>, now = Date.now()) {
   const step = Math.floor(now / (period * 1000)), counter = Buffer.alloc(8);
   counter.writeBigUInt64BE(BigInt(step));
   const digest = createHmac(settings.totpAlgorithm.toLowerCase(), decodeSecret(settings.totpSecret)).update(counter).digest();
-  const offset = digest[digest.length - 1] & 15;
+  const offset = digest.readUInt8(digest.length - 1) & 15;
   const code = String((digest.readUInt32BE(offset) & 0x7fffffff) % (10 ** digits)).padStart(digits,'0');
   return { code, period, serverTime:now, expiresAt:(step + 1) * period * 1000 };
 }

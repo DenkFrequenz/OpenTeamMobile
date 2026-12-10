@@ -103,7 +103,7 @@ const newerVersion = (next: string, current: string): boolean => {
   return false;
 };
 
-export type ReleasedPluginUpdate = { key: string; from: string; to: string; reconnect: string[] };
+type ReleasedPluginUpdate = { key: string; from: string; to: string; reconnect: string[] };
 
 export class PluginManagement {
   constructor(
@@ -572,6 +572,7 @@ export class PluginManagement {
                 endpoint: compatible ? account.endpoint : connector.endpoint,
                 configuration: toJson(configuration),
                 runtimeGeneration: { increment: 1 },
+                accountIdentity: null,
                 ...(!compatible
                   ? {
                       credentials: {},

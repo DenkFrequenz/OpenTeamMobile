@@ -59,7 +59,7 @@ export class SharedVault {
     return {id:entry.id,revision:entry.revision,kind:entry.kind,label:entry.label,enabled:entry.enabled,updatedAt:entry.updatedAt,
       ...(entry.kind==='login'?{totpEnabled:entry.fields.totpEnabled==='true'}:{}),
       ...(entry.kind==='api'?{service:entry.fields.service,baseUrl:entry.fields.baseUrl||'',description:entry.fields.description||'',configured:entry.fields.service==='2captcha'||!!entry.fields.baseUrl}:{}),
-      hint:entry.kind==='card' ? '•••• '+entry.fields.number.slice(-4) : entry.kind==='api' ? entry.fields.service : entry.fields.url,
+      hint:entry.kind==='card' ? '•••• '+(entry.fields.number??'').slice(-4) : entry.kind==='api' ? entry.fields.service : entry.fields.url,
       variables:Object.fromEntries(Object.keys(entry.fields).filter(k=>k!=='service').map(k=>[k,prefix(entry.id)+'_'+k.toUpperCase()]))};
   }
   list() {return this.read().map(entry=>this.summary(entry));}
@@ -84,19 +84,19 @@ export class SharedVault {
     if(kind!=='api')for(const name of kind==='login'?['username','password','url']:requiredCardFields)if(!next[name])return invalid('Bitte alle Felder ausfüllen.');
     if(kind==='api'){try{next=normalizeApiFields(next);}catch(error){return invalid((error as Error).message);}}
     if(kind==='login') {
-      try {const u=new URL(next.url);if(u.protocol!=='https:'||u.username||u.password)throw new Error();next.url=u.origin;}catch{return invalid('Bitte eine HTTPS-Webadresse ohne Zugangsdaten eingeben.');}
+      try {const u=new URL(next.url??'');if(u.protocol!=='https:'||u.username||u.password)throw new Error();next.url=u.origin;}catch{return invalid('Bitte eine HTTPS-Webadresse ohne Zugangsdaten eingeben.');}
       try {const settings=normalizeTotp(next);for(const field of totpFieldNames)delete next[field];Object.assign(next,settings);}catch(error){return invalid((error as Error).message);}
     }
     if(kind==='card') {
       // Unlike required secrets, an explicitly empty optional CVC removes it.
       if(next.cvc==='')delete next.cvc;
       if(next.cvc!==undefined&&!/^\d{3,4}$/.test(next.cvc))return invalid('Die CVC/CVV muss aus 3 oder 4 Ziffern bestehen.');
-      next.number=next.number.replace(/[ -]/g,'');
+      next.number=(next.number??'').replace(/[ -]/g,'');
       if(!/^\d{12,19}$/.test(next.number))return invalid('Ungültige Kartennummer.');
       const digits=[...next.number].reverse().map(Number);if(digits.reduce((sum,n,i)=>sum+(i%2?(n*2>9?n*2-9:n*2):n),0)%10!==0)return invalid('Die Prüfsumme der Kartennummer stimmt nicht.');
-      if(!/^(0?[1-9]|1[0-2])$/.test(next.month)||!/^20\d{2}$/.test(next.year))return invalid('Bitte Monat und vierstelliges Jahr eingeben.');
+      if(!/^(0?[1-9]|1[0-2])$/.test(next.month??'')||!/^20\d{2}$/.test(next.year??''))return invalid('Bitte Monat und vierstelliges Jahr eingeben.');
     }
-    if(kind==='api'&&!['2captcha','custom'].includes(next.service))return invalid('Unbekannter API-Dienst.');
+    if(kind==='api'&&!['2captcha','custom'].includes(next.service??''))return invalid('Unbekannter API-Dienst.');
     if(kind==='api'&&next.service==='2captcha'&&entries.some(e=>e.id!==id&&e.kind==='api'&&e.fields.service==='2captcha'))return invalid('2Captcha ist bereits angelegt. Bitte den vorhandenen Eintrag bearbeiten.');
     if(!old&&entries.length>=200)return invalid('Der Tresor enthält bereits 200 Einträge.');
     const entry:VaultEntry={id:old?.id??randomUUID(),revision:(old?.revision??0)+1,kind,label:value.label.trim(),enabled:value.enabled,updatedAt:new Date().toISOString(),fields:next};
@@ -112,8 +112,8 @@ export class SharedVault {
     const values:Record<string,string>={},index:ReturnType<SharedVault['list']>=[];
     for(const entry of this.read().filter(e=>e.enabled)) {
       const meta=this.summary(entry);index.push(meta);
-      for(const [name,variable] of Object.entries(meta.variables))values[variable]=entry.fields[name];
-      if(entry.kind==='api'&&entry.fields.service==='2captcha')values.TWOCAPTCHA_API_KEY=entry.fields.key;
+      for(const [name,variable] of Object.entries(meta.variables))values[variable]=entry.fields[name]??'';
+      if(entry.kind==='api'&&entry.fields.service==='2captcha')values.TWOCAPTCHA_API_KEY=entry.fields.key??'';
     }
     values.SHARED_VAULT_INDEX=JSON.stringify(index);return values;
   }

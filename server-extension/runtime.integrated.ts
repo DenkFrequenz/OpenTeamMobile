@@ -2,7 +2,6 @@ import { ReplyPreferences, extendRuntimeInstructions } from "./reply-preferences
 import { ModelControl } from "./model-control";
 import { withModelFallback } from "./model-fallback";
 import { SHARED_VAULT_INSTRUCTIONS, TOTP_INSTRUCTIONS } from "./vault-instructions";
-import { owesUndeliveredFinal, FINAL_DELIVERY_NUDGE } from "./runtime/delivery-guard";
 import { createModelRuntime } from "./model-runtime";
 import { providerIdleFetch } from "./runtime/provider-idle-fetch";
 import { checkDraftFollowupDelivery } from "./runtime/draft-followup";
@@ -65,7 +64,7 @@ import { withAgentOutputBudget } from "./runtime/output-budget";
 import { inferenceMetricsExtension } from "./runtime/inference-metrics";
 import { IdleProviderConnections, InferenceProviderConnections } from "./runtime/provider-connections";
 import { untrustedResultsExtension } from "./runtime/untrusted-results";
-import { retryFirstOutputStalls, streamDeadlines, type StreamTimers } from "./runtime/stream-deadlines";
+import { retryFirstOutputStalls, streamDeadlines } from "./runtime/stream-deadlines";
 import { directDynamicToolsExtension } from "./runtime/direct-dynamic-tools";
 import { enrichUserInfo, OUTPUT_LIMIT_REMINDER, owesOutputLimitReminder } from "./runtime/prompt-context";
 import { endTurnHoldExtension } from "./runtime/end-turn-hold";
@@ -87,11 +86,13 @@ import type { ActiveTurn, RuntimeImage, TurnStatus } from "./runtime/types";
 import { ScreenBroker } from "./screen-broker";
 
 export const REPLY_NUDGE_PROMPT = SEND_TO_USER_REPLY_NUDGE_PROMPT;
+export const FINAL_REPLY_REMINDER =
+  "<system_reminder>Private assistant text does not reach the user. If your last response contains a result or follow-up the user is still waiting for, deliver it now with SendToUser. If everything they need was already delivered, finish quietly.</system_reminder>";
 
 /** Reply nudges a turn that delivered nothing gets before it settles anyway. */
 export const MAX_REPLY_NUDGES = 3;
 
-export const isDeliveryOwed = (
+const isDeliveryOwed = (
   requestSource: NonNullable<ComputerTurnRequest["requestSource"]>
 ): boolean => ["turn", "handoff-resume", "broadcast", "connector"].includes(requestSource);
 
@@ -133,8 +134,6 @@ export class ComputerRuntime {
   private authenticated = false;
   private authentication: { type: "api_key" | "oauth"; source?: string } | undefined;
   private started = false;
-  /** Model stream deadline clock; tests replace it. */
-  private readonly streamTimers?: StreamTimers;
 
   constructor(
     private readonly screens = new ScreenBroker(),
@@ -813,7 +812,7 @@ export class ComputerRuntime {
     // Pi's request timeout covers headers. Its CLI also installs a body-idle
     // dispatcher, but embedded sessions need their own response-body guard.
     const stream = withModelFallback(session.agent.streamFunction, () => this.modelControl.fallbacks(), (ref) => this.resolveModel(ref), inferenceReasoningOptions);
-    const deadlines = streamDeadlines(this.streamTimers);
+    const deadlines = streamDeadlines();
     session.agent.streamFunction = deadlines.wrap((model, context, options) => stream(model, context,
       model.api === "openai-completions" ? {
         ...options,
@@ -885,21 +884,22 @@ export class ComputerRuntime {
           item: { type: "agentMessage", id: graphicalReport.id, text: graphicalReport.text, status: "completed" },
         });
       }
-      // Nudge a turn that sent nothing, up to three times. As in the reference, a turn that
-      // acknowledged the user and then only dispatched work or saved a memory gets no closing
-      // nudge: the worker's result arrives in a later turn.
+      // A foreground answer can still owe delivery after a progress send. A quiet
+      // finish after dispatching work or saving memory needs no extra prompt.
       const settledNormally = () => !active.endTurnRequested && !active.pluginAbortController?.signal.aborted &&
         !["aborted", "error"].includes(active.lastStopReason ?? "");
       if (isDeliveryOwed(active.requestSource)) {
-        for (let attempt = 0; attempt < MAX_REPLY_NUDGES && (active.sentMessageCount === 0 || owesUndeliveredFinal(active)) && settledNormally(); attempt++) {
-          await session.prompt(owesUndeliveredFinal(active) ? FINAL_DELIVERY_NUDGE : REPLY_NUDGE_PROMPT, {
+        const final = session.messages.findLast(message => message.role === "assistant");
+        if (active.sentMessageCount > 0 && settledNormally() && active.lastStopReason === "stop" &&
+            !graphicalReport && final && textFromContent(final.content).trim()) {
+          await session.prompt(FINAL_REPLY_REMINDER, { source: "rpc", expandPromptTemplates: false });
+        }
+        for (let attempt = 0; attempt < MAX_REPLY_NUDGES && active.sentMessageCount === 0 && settledNormally(); attempt++) {
+          await session.prompt(REPLY_NUDGE_PROMPT, {
             source: "rpc",
             expandPromptTemplates: false,
           });
         }
-      }
-      if (isDeliveryOwed(active.requestSource) && owesUndeliveredFinal(active)) {
-        throw new Error("The final answer was not delivered after three delivery attempts.");
       }
       await checkDraftFollowupDelivery(active, session);
       if (!active.pluginAbortController?.signal.aborted && active.lastStopReason !== "aborted" && active.lastStopReason !== "error") {
@@ -1013,5 +1013,3 @@ export class ComputerRuntime {
 }
 
 export { decodeInlineImages } from "./runtime/attachments";
-
-export { modelVisibleSummaryTools } from "./runtime/compaction";

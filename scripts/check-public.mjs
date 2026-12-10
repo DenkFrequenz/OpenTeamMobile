@@ -36,8 +36,8 @@ export async function checkPublic(files) {
     const text=data.toString('utf8');
     for(const [label,pattern] of patterns) {
       if (file==='scripts/check-public.mjs') continue;
-      const checked=label==='credentials in URL' && /(?:\.test\.(?:ts|mjs)$|Test\.java$)/.test(file)
-        ? text.replaceAll(/https:\/\/(?:user:pass@example\.(?:org|test)|user:password@runtime\.example|owner:secret@openteam\.test)/g,'https://example.test')
+      const checked=label==='credentials in URL' && /(?:\.test\.(?:integrated\.)?(?:ts|mjs)$|Test\.java$)/.test(file)
+        ? text.replaceAll(/https:\/\/(?:user:pass@example\.(?:org|test)|user:pw@example\.com|user:password@runtime\.example|owner:secret@openteam\.test)/g,'https://example.test')
         : text;
       if (pattern.test(checked)) problems.push(`${file}: ${label}`);
     }

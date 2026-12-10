@@ -1,5 +1,6 @@
-import { t } from "./locale";
+import { t, locale } from "./locale";
 import { useEffect, useState } from "react";
+import { isTranscriptionLanguageCode } from "@openteam/contracts/transcription";
 import type {
   TranscriptionSettingsInput,
   TranscriptionSettingsView,
@@ -24,6 +25,35 @@ export function VoiceSettings({
     [saved, setSaved] = useState<TranscriptionSettingsView | null>(null),
     [key, setKey] = useState("");
   const a = useAction();
+  const [languageCatalog, setLanguageCatalog] = useState<{ key: string; codes: string[] }>();
+  const [customLanguage, setCustomLanguage] = useState(false);
+  const model = form.model.trim();
+  const catalogKey = JSON.stringify([form.provider, form.baseUrl, model]);
+  const canDiscover = Boolean(saved && model && (form.provider !== "openai-compatible" ||
+    (saved.provider === form.provider && saved.baseUrl === form.baseUrl)));
+  useEffect(() => {
+    if (!canDiscover) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      void api().transcriptionLanguages(form.provider, model, controller.signal)
+        .then(({ languages }) => {
+          if (!controller.signal.aborted) setLanguageCatalog({ key: catalogKey, codes: languages });
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setLanguageCatalog({ key: catalogKey, codes: [] });
+        });
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [canDiscover, catalogKey, form.provider, model]);
+  const languageLabel = (code: string) => {
+    if (code === "multi") return t("Mehrsprachig");
+    try { return new Intl.DisplayNames([locale()], { type: "language" }).of(code) ?? code; }
+    catch { return code; }
+  };
+  const languageOptions = [...new Set([
+    ...(canDiscover && languageCatalog?.key === catalogKey ? languageCatalog.codes : []),
+    ...(form.language ? [form.language] : []),
+  ])].sort((a, b) => languageLabel(a).localeCompare(languageLabel(b), locale()));
   useEffect(() => {
     void a.run(async () => {
       const d = await api().transcriptionSettings();
@@ -85,6 +115,8 @@ export function VoiceSettings({
         onSubmit={(e) => {
           e.preventDefault();
           void a.run(async () => {
+            if (form.language && !isTranscriptionLanguageCode(form.language, form.provider))
+              throw new Error(t("Bitte einen gültigen Sprachcode eingeben, zum Beispiel de oder en-US."));
             setSaved(
               await api().updateTranscriptionSettings({
                 ...form,
@@ -157,12 +189,20 @@ export function VoiceSettings({
           />
         </Field>
         <Field label={t("Sprache")}>
-          <input
-            value={form.language}
-            placeholder="de"
-            onChange={(e) => setForm({ ...form, language: e.target.value })}
-          />
+          <select value={customLanguage ? "__custom__" : form.language} onChange={(e) => {
+            const custom = e.target.value === "__custom__";
+            setCustomLanguage(custom);
+            if (!custom) setForm({ ...form, language: e.target.value });
+          }}>
+            <option value="">{t("Automatisch erkennen")}</option>
+            {languageOptions.map(code => <option key={code} value={code}>{languageLabel(code)}</option>)}
+            <option value="__custom__">{t("Anderen Sprachcode eingeben")}</option>
+          </select>
         </Field>
+        {customLanguage ? <Field label={t("Sprachcode")}>
+          <input value={form.language} placeholder="de" autoCapitalize="none" spellCheck={false}
+            onChange={(e) => setForm({ ...form, language: e.target.value.trim() })} />
+        </Field> : null}
         <Field
           label={t("API-Schl\u00FCssel")}
           hint={

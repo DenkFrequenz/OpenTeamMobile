@@ -1,6 +1,6 @@
 # Server extensions for Open Team Mobile
 
-These sources extend **OpenTeam 0.0.20**, commit `3c7cb2297e6175a49c2aa725030422b1d316f7d9`. They contain no configuration from an existing server. Each operator supplies their own accounts, domain, database credentials and provider keys.
+These sources extend **OpenTeam 0.0.21**, commit `3318520cfe6559d9f50a25ba9841115cd6f26648`. They contain no configuration from an existing server. Each operator supplies their own accounts, domain, database credentials and provider keys.
 
 ## Feature requirements
 
@@ -19,7 +19,7 @@ Start with a new, clean checkout alongside your OpenTeamMobile checkout:
 
 ```bash
 git clone https://github.com/raghavpillai/openteam.git OpenTeamServer
-git -C OpenTeamServer checkout 3c7cb2297e6175a49c2aa725030422b1d316f7d9
+git -C OpenTeamServer checkout 3318520cfe6559d9f50a25ba9841115cd6f26648
 python3 OpenTeamMobile/server-extension/apply.py OpenTeamServer --check
 python3 OpenTeamMobile/server-extension/apply.py OpenTeamServer
 git -C OpenTeamServer diff --stat
@@ -36,6 +36,7 @@ bun --filter @openteam/db db:generate
 bun --filter @openteam/server build
 bun --filter @openteam/worker build
 bun --filter @openteam/computer build
+bun test apps/computer/test/runtime/delivery-failure.test.ts apps/computer/test/fetch-provider.test.ts apps/computer/test/search-provider.test.ts
 ```
 
 ## Docker deployment
@@ -43,6 +44,8 @@ bun --filter @openteam/computer build
 The script adds `deploy/compose.mobile.yaml` to the server checkout. This overlay builds four images from the reviewed sources and adds a persistent vault volume. The original network isolation and storage structure remain in the base Compose configuration.
 
 Configure your installation using the [official OpenTeam instructions](https://openteam.so/docs). Store environment values in a protected file outside both source repositories. Use your own random database password, control token, authentication secret and proxy secret. Authentication must be enabled and the public domain must have a valid HTTPS certificate.
+
+For this source revision, set `OPENTEAM_VERSION=0.0.21` in that protected environment file. Keep the existing project name and persistent volumes when updating. The database update adds an optional account identity field; back up the database, agent files, assets and vault key before applying it.
 
 Replace the example environment path with your own protected file:
 
@@ -63,7 +66,7 @@ The vault uses `OPENTEAM_VAULT_DIR`, set to `/var/lib/openteam-vault` in Docker.
 
 Model providers, probes and fallbacks use existing authentication and the server's persistent agent directory. Model probes call the selected provider and can incur usage costs. The app does not send these values to a central service operated by this project.
 
-The Python helpers `shared_api.py`, `shared_totp.py` and `twocaptcha.py` are installed as immutable modules in the computer image. The delivery fix prevents an intermediate message from replacing a later final reply.
+The Python helpers `shared_api.py`, `shared_totp.py` and `twocaptcha.py` are installed as immutable modules in the computer image. Final reply delivery uses the upstream 0.0.21 implementation. The older local delivery patch has been removed.
 
 These are separately identifiable modifications to OpenTeam, distributed under GNU GPL version 3 only.
 

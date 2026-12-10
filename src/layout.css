@@ -803,26 +803,62 @@
   white-space: normal;
 }
 .question-result {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  text-align: center;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
   font-size: 0.84rem;
+}
+.question-resolved {
+  gap: 10px;
+}
+.question-resolved .question-prompt {
+  text-align: start;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.message.has-question:has(.question-resolved) {
+  width: fit-content;
+  max-width: min(94%, 720px);
+}
+.message.has-question:has(.question-resolved) > .bubble {
+  padding: 14px 18px;
 }
 .question-result svg {
   flex-shrink: 0;
   color: var(--accent);
 }
 .question-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--muted);
   font-size: 0.74rem;
 }
 .question-result p {
-  margin: 6px 0 0;
+  margin: 0;
   line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.question-answer {
+  font-weight: 600;
+}
+.account-details {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.account-details > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.account-details dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.account-details dd {
+  margin: 0;
   overflow-wrap: anywhere;
 }
 @media (min-width: 400px) {

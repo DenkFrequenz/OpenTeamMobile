@@ -435,7 +435,7 @@ export function Settings() {
             <span>Version {appVersion}</span>
           </div>
           <div className="about-meta">
-            <span>OpenTeam v0.0.20</span>
+            <span>OpenTeam v0.0.21</span>
             <span>{t("Protokoll 2")}</span>
             <span>GPL-3.0</span>
           </div>

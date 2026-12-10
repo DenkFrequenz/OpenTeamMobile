@@ -99,22 +99,28 @@ export function FileCard({
   small?: boolean;
 }) {
   const [url, setUrl] = useState(""),
+    [thumbnail, setThumbnail] = useState(""),
     [preview, setPreview] = useState(false);
   const a = useAction();
   useEffect(() => {
     let canceled = false,
       objectUrl = "";
+    const controller = new AbortController();
+    setThumbnail("");
+    setUrl("");
+    setPreview(false);
     if (asset.kind === "image")
-      void assetBlob(asset)
+      void assetBlob(asset, { preview: true, signal: controller.signal })
         .then((b) => {
           if (!canceled) {
             objectUrl = URL.createObjectURL(b);
-            setUrl(objectUrl);
+            setThumbnail(objectUrl);
           }
         })
         .catch(() => {});
     return () => {
       canceled = true;
+      controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [asset.assetId]);
@@ -147,8 +153,8 @@ export function FileCard({
         className={`file-card ${small ? "small" : ""}`}
         onClick={() => void view()}
       >
-        {url && asset.kind === "image" ? (
-          <img src={url} alt={asset.alt || asset.fileName} />
+        {thumbnail && asset.kind === "image" ? (
+          <img src={thumbnail} alt={asset.alt || asset.fileName} />
         ) : (
           <div className="file-symbol">
             <FileText size={22} />

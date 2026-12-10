@@ -2,7 +2,7 @@
 
 The Android tests use the installed signed release app and actual server responses. They create agents, groups, routines, a skill and an MCP connection. Use a dedicated test server and a separate account.
 
-The reference setup uses OpenTeam 0.0.20 with the included server extensions, OpenAI for inference and transcription, and Android API 36. No credentials, private certificates or signing keys are included. The app connects through its normal sign in form.
+The reference setup uses OpenTeam 0.0.21 with the included server extensions, OpenAI for inference and transcription, and Android API 36. No credentials, private certificates or signing keys are included. The app connects through its normal sign in form.
 
 ## Preparation
 

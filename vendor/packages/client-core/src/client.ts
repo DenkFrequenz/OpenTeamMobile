@@ -45,6 +45,7 @@ import type {
   InferenceTestResult,
   MessageDeliveryStatusView,
   PluginConnectionStatusesView,
+  PluginConnectionStatusView,
   PluginSettingsView,
   ReactToChannelMessageInput,
   ReactToChannelMessageView,
@@ -87,7 +88,7 @@ import { createJsonTransport, OpenTeamClientError, type OpenTeamTransportOptions
 
 /** A Mac's send settings: skip every approval card, or only for allowed recipients. */
 export interface MachineMessagesSettings { machineId: string; sendWithoutAsking: boolean; allowedRecipients: Array<{ recipient: string; recipientName: string | null }> }
-export interface OpenTeamClientOptions extends OpenTeamTransportOptions {
+interface OpenTeamClientOptions extends OpenTeamTransportOptions {
   createId?: () => string;
   timeZone?: () => string;
   sourceMachineId?: () => string | undefined;
@@ -97,7 +98,7 @@ export interface OpenTeamClientOptions extends OpenTeamTransportOptions {
   eventTransport?: "stream" | "long-poll";
 }
 
-export interface SendMessageOptions {
+interface SendMessageOptions {
   richText?: string;
   isFork?: boolean;
   /** Stable idempotency nonce supplied by the durable client send journal. */
@@ -188,6 +189,11 @@ export const createOpenTeamClient = (options: OpenTeamClientOptions) => {
     systemActivity: (signal?: AbortSignal) =>
       transport.request<SystemActivityView>("/api/v0/system/activity", { signal }),
     rootSettings: () => transport.request<RootSettingsView>("/api/v0/settings"),
+    transcriptionLanguages: (provider: TranscriptionSettingsInput["provider"], model: string, signal?: AbortSignal) =>
+      transport.request<{ languages: string[] }>(
+        `/api/v0/server-settings/transcription/languages?provider=${encodeURIComponent(provider)}&model=${encodeURIComponent(model)}`,
+        { signal }
+      ),
     transcriptionSettings: () =>
       transport.request<TranscriptionSettingsView>("/api/v0/server-settings/transcription"),
     updateTranscriptionSettings: (input: TranscriptionSettingsInput) =>
@@ -299,6 +305,11 @@ export const createOpenTeamClient = (options: OpenTeamClientOptions) => {
       transport.request<{ result: unknown }>(
         `/api/v0/plugin-connections/${encodeURIComponent(id)}/test`,
         { method: "POST", body: JSON.stringify(input) }
+      ),
+    checkPluginAccount: (id: string) =>
+      transport.request<PluginConnectionStatusView>(
+        `/api/v0/plugin-connections/${encodeURIComponent(id)}/check-account`,
+        { method: "POST" }
       ),
     pluginManagement: () => transport.request<PluginManagementView>("/api/v0/plugin-management"),
     pluginConfiguration: (id: string) =>
@@ -467,7 +478,7 @@ export const createOpenTeamClient = (options: OpenTeamClientOptions) => {
         { method: "PATCH", body: JSON.stringify({ instructions }) }
       ),
     bootstrap: (signal?: AbortSignal) =>
-      transport.request<ClientBootstrapView>("/api/v0/client-bootstrap", { signal }),
+      transport.project<ClientBootstrapView>("/api/v0/client-bootstrap", { signal }),
     listenForEvents: async (
       after: string,
       handlers: ProductEventHandlers,
@@ -507,21 +518,22 @@ export const createOpenTeamClient = (options: OpenTeamClientOptions) => {
       transport.request<ClientRuntimeView>("/api/v0/client-runtime", { signal }),
     channelHistory: (
       channelId: string,
-      options: { beforeSequence?: string; limit?: number } = {}
+      options: { beforeSequence?: string; limit?: number; signal?: AbortSignal } = {}
     ) => {
       const params = new URLSearchParams();
       if (options.beforeSequence) params.set("before", options.beforeSequence);
       if (options.limit !== undefined) params.set("limit", String(options.limit));
       const query = params.size > 0 ? `?${params}` : "";
-      return transport.request<ChannelHistoryPage>(
-        `/api/v0/channels/${encodeURIComponent(channelId)}/history${query}`
-      );
+      const path = `/api/v0/channels/${encodeURIComponent(channelId)}/history${query}`;
+      return options.beforeSequence
+        ? transport.request<ChannelHistoryPage>(path, { signal: options.signal })
+        : transport.project<ChannelHistoryPage>(path, { signal: options.signal });
     },
     channelState: (channelId: string) =>
       transport.request<ChannelClientState>(
         `/api/v0/channels/${encodeURIComponent(channelId)}/client-state`
       ),
-    messageContext: (messageId: string, options: ChannelMessageContextOptions = {}) => {
+    messageContext: (messageId: string, options: ChannelMessageContextOptions = {}, signal?: AbortSignal) => {
       const params = new URLSearchParams();
       if (options.direction) {
         params.set("direction", options.direction);
@@ -532,7 +544,7 @@ export const createOpenTeamClient = (options: OpenTeamClientOptions) => {
       }
       const query = params.size > 0 ? `?${params}` : "";
       return transport.request<ChannelMessageContextView>(
-        `/api/v0/channel-messages/${encodeURIComponent(messageId)}/context${query}`
+        `/api/v0/channel-messages/${encodeURIComponent(messageId)}/context${query}`, { signal }
       );
     },
     messageDeliveryStatus: (channelId: string, clientId: string) =>
@@ -862,4 +874,5 @@ export const createOpenTeamClient = (options: OpenTeamClientOptions) => {
   };
 };
 
+// Public type retained for the independent Android client.
 export type OpenTeamClient = ReturnType<typeof createOpenTeamClient>;

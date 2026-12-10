@@ -245,3 +245,28 @@ for (const design of ["aurora", "botanik"]) {
     }
   });
 }
+
+for (const design of ["aurora", "botanik"]) {
+  test(`resolved questions show a compact answer in ${design}`, async ({ page, request }) => {
+    await enter(page);
+    await page.evaluate(design => { document.documentElement.dataset.design = design; document.documentElement.dataset.theme = design === "aurora" ? "dark" : "light"; }, design);
+    await inject(request, { prompt, options, allowCustom: true });
+    const card = page.locator(".question-card");
+    await card.getByLabel(options[0].label, { exact: true }).check();
+    const activeHeight = (await card.boundingBox())!.height;
+    await card.getByRole("button", { name: "Antwort senden" }).click();
+    await expect(card).toHaveClass(/question-resolved/);
+    await expect(card.locator(".question-answer")).toHaveText(options[0].label);
+    await expect(card.getByRole("button")).toHaveCount(0);
+    expect((await card.boundingBox())!.height).toBeLessThan(activeHeight * .7);
+    for (const [width, height, font] of [[414,896,16],[320,740,20],[896,414,16]]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(font => { document.documentElement.style.fontSize = font + "px"; },font);
+      await card.scrollIntoViewIfNeeded();
+      const layout = await card.evaluate(e => { const p=e.querySelector('.question-prompt')!.getBoundingClientRect(), a=e.querySelector('.question-answer')!.getBoundingClientRect();return {width:e.clientWidth,scroll:e.scrollWidth,px:p.x,ax:a.x}; });
+      expect(layout.scroll).toBeLessThanOrEqual(layout.width+1);
+      expect(Math.abs(layout.px-layout.ax)).toBeLessThan(1);
+      await page.screenshot({path:`verification/questions/resolved-${design}-${width}.png`});
+    }
+  });
+}

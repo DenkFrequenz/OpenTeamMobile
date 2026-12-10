@@ -30,21 +30,14 @@ export function QuestionCard({
   );
 
   return (
-    <section className="question-card" aria-labelledby={id}>
+    <section className={`question-card${state !== "active" ? " question-resolved" : ""}`} aria-labelledby={id}>
       <h3 id={id} className="question-prompt">
         <MarkdownPreview text={widget.prompt} />
       </h3>
       {state !== "active" ? (
         <div className="question-result" role="status">
-          {state === "responded" ? (
-            <CheckCircle2 size={18} aria-hidden="true" />
-          ) : null}
-          <div>
-            <span className="question-state">
-              {t(state === "responded" ? "Beantwortet" : "Übersprungen")}
-            </span>
             {state === "responded" ? (
-              <p>
+              <p className="question-answer">
                 <MarkdownPreview
                   text={resolvedWidgetAnswers(widget, respondedValue ?? "")
                     .map((a) => a.label)
@@ -52,7 +45,10 @@ export function QuestionCard({
                 />
               </p>
             ) : null}
-          </div>
+            <span className="question-state">
+              {state === "responded" ? <CheckCircle2 size={14} aria-hidden="true" /> : null}
+              {t(state === "responded" ? "Beantwortet" : "Übersprungen")}
+            </span>
         </div>
       ) : (
         <form
