@@ -19,7 +19,7 @@
     {
       "file": "packages/contracts/src/tool-contracts.ts",
       "before": "4ad04668f321c49e9e591e167ea13574e6ed7e1da06325b2cb526c007a939115",
-      "after": "604428582c0138336f9d155903b0aa932ab4d4a67e8b4383945f9ef1f54e7ba1"
+      "after": "e07f868431d76a0f15043661a02fd3ec463813985bfe8b4668c1265fad4f04c9"
     },
     {
       "file": "packages/contracts/src/reference-formatters.ts",
@@ -34,7 +34,7 @@
     {
       "file": "apps/computer/src/runtime/tools.ts",
       "before": "0ad616a141ead917d0f893372e4dfa0c418ebfcf6c9df0413564ade92a470038",
-      "after": "97b34a8e6ff48fe273e7c3561f3c3945b16173469ffdbab6d8240af3bb65ec91"
+      "after": "910cb325a1ac0c9ea67c19ad42e525bc3f2bfa1f8282ff530ef0caf71f355a18"
     },
     {
       "file": "apps/computer/src/runtime/prompt-context.ts",
@@ -45,6 +45,36 @@
       "file": "packages/messaging/src/prompts/inline-workflows.ts",
       "before": "67288e5ea2edc1c27798ad68e53374e97a56e949fdf9d45a4226d199b7ec8178",
       "after": "b09b9fa3342d2f4d7556384b97cec31a3172c08fd6c2dd24a289a17c7a052de7"
+    },
+    {
+      "file": "packages/contracts/src/plugin-workflows.ts",
+      "before": "6d4ad939de6074724876d51af2ee8cbaff7cb534671604a9548cf1ddd17c86a6",
+      "after": "d1ffa072e68caa6887c775edc0a90eae6161d5ecc26a460355522f6244a8104c"
+    },
+    {
+      "file": "packages/messaging/src/prompts/platform.json",
+      "before": "fc954940266ccf093fbca672c7d6b2d6813f76c7e26b8b14da19adc711fc64a7",
+      "after": "c90010256f3e1bb14bd13a52ae1b078c37c3975910ce8fcdba10fbd3a355ad55"
+    },
+    {
+      "file": "packages/messaging/src/platform-system-prompt.ts",
+      "before": "177250c74b850b1973f8d5a17c29cdf6ae14afd9b302c2b804aa9ff17164cb89",
+      "after": "66a504864d5ca1c774f35c93431a9112b4f25eaacee0e22d2cb635ac77b453f0"
+    },
+    {
+      "file": "packages/messaging/src/worker-prompts.ts",
+      "before": "27d6b684e05f615888515456e251ec1ccfb951f0d3f87dc6e9726ecdb77dde4e",
+      "after": "51a207449d9427f3be03d2602367b4563b8d9441fbd5855ccbc8ea465177be0c"
+    },
+    {
+      "file": "packages/messaging/src/authorized-work.ts",
+      "before": null,
+      "after": "eb42b4ffddf7613d4a99e2c98184d45dd715164bd2b1ae3ae80b29ddf8f9da6f"
+    },
+    {
+      "file": "packages/messaging/test/authorized-work.test.ts",
+      "before": null,
+      "after": "99bf2d10afa92911b31105e11512d720aa59d228ad593101193eafcafd6ccb64"
     }
   ]
 }

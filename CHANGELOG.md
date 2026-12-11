@@ -3,7 +3,7 @@
 ## 1.0.5
 
 - Save entered account settings before connecting, including non-OAuth accounts. A failed save stops the connection attempt.
-- Include the OpenTeam 0.0.21 server extension for modern account fields, updating existing accounts, and authorized software installation or alternative service access.
+- Include the OpenTeam 0.0.21 server extension for modern account fields, updating existing accounts, and authorized software installation or alternative service access. Shared instructions apply to all existing and future agents, workers and background runs, without repeating task approvals.
 
 * Display ordinary line breaks in chat messages after sending, receiving and reopening a conversation.
 * Preserve existing Markdown paragraphs, lists, hard breaks and code blocks.

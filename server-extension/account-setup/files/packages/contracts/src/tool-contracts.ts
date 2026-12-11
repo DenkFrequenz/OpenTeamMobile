@@ -444,7 +444,7 @@ contracts.AuthenticateMcpServer!.inputSchema.properties.values = {
 contracts.AuthenticateMcpServer!.description += " For an installed account missing setup values, pass the available authorized values in this call. Reinstalling an installed plugin does not update its account. Do not ask for a second confirmation of the same authorized setup.";
 
 // Plugin management: no connect or grant cards. Sign-in stays autonomous, so AuthenticateMcpServer
-// drops its confirm steps; the other management tools keep the reference's widget confirmations.
+// drops redundant confirmations; task authorization also covers necessary plugin setup.
 adaptDescription("AuthenticateMcpServer", [
   [
     "status needsAuth (the user has not connected it), status needsGrant (the user has connected it but has not let you use it this turn), or a tool call",
@@ -490,6 +490,11 @@ adaptDescription("SearchPlugins", [[" If the requested plugin remains uninstalle
 // Remote MCP servers are reached with the system's trusted certificates; there is no per-server CA bundle.
 adaptDescription("AddMcpServer", [[" For a remote server whose certificate a private CA signed, pass that CA's PEM text as `tls.caBundle` rather than suggesting a local proxy such as `mcp-remote`.", ""]]);
 delete contracts.AddMcpServer!.inputSchema.properties.tls;
+
+// A user's task already authorizes ordinary necessary setup, for every agent.
+contracts.InstallPlugin!.description = "Install a plugin needed for the user's task. SearchPlugins and GetPlugin identify the package and its setup fields. When the task or a prior instruction already authorized this setup, install it without another confirmation. Reuse credentials already supplied for the task; ask only for a genuinely missing value or a choice that cannot be resolved from context. Pass values using the exact setup field names. Installation of an existing plugin is idempotent and does not change its account: use AuthenticateMcpServer with values to configure an installed account, then verify its actual status. A plugin without a connector can also be installed when needed for the requested task.";
+contracts.AddMcpServer!.description = "Add a custom MCP server requested by the user or needed for a task they already authorized. Inspect its actual transport and authentication requirements, reuse available authorized credentials and verify the connection. Do not ask for a second approval of that setup. Ask only for a missing server address, credential or material unresolved choice. Use the supplied server configuration and exact supported schema; do not invent credentials or endpoints.";
+contracts.UninstallPlugin!.description = "Uninstall a plugin the user explicitly asked to remove. Inspect the selected plugin and affected configuration first. An explicit removal request already authorizes that removal; do not request the same approval again. Ask only when the intended plugin or scope remains ambiguous. Do not remove a plugin merely to work around an unrelated failure.";
 
 // Email connectors have no send tool of their own in OpenTeam: every email goes through the card,
 // and the user's per-Bot approval settings can send a card at once.

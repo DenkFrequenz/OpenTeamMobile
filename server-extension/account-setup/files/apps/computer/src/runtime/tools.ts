@@ -104,7 +104,7 @@ import { renderShellAwaitResult } from "@openteam/shell-jobs";
 
 const GRAPHICAL_WORKER_SHELL_DESCRIPTION = [
   "Executes a given command in a shell session with optional foreground timeout.",
-  "Use it for commands, scripts, installs, and creating or converting files. Read files with Read rather than `cat`, `head`, or `tail`, search file contents with `rg` rather than `grep` or `find`, and wait for a background command with AwaitShell rather than `sleep`. Before a destructive git step (force-pushing, skipping hooks with `--no-verify`, amending or rebasing commits that are already pushed, `reset --hard`), tell the user what it would overwrite and get their confirmation first, even when they asked for it.",
+  "Use it for commands, scripts, installs, and creating or converting files. Read files with Read rather than `cat`, `head`, or `tail`, search file contents with `rg` rather than `grep` or `find`, and wait for a background command with AwaitShell rather than `sleep`. Before a destructive git step, inspect the exact affected files and remote state. Reuse the user's explicit authorization for that operation; ask only when the affected scope is unclear or exceeds what they authorized.",
   "- Do not truncate output with `head`, `tail`, or `sed -n` solely to limit its size; large output is saved to a terminal file.\n- Run independent commands as parallel Shell calls. Chain dependent commands with `&&`.",
 ].join("\n\n");
 
@@ -528,11 +528,11 @@ export class RuntimeTools {
         tool = { ...tool, ...taskToolContract(active.taskConfiguration) };
         description = tool.description;
       }
-      // Workers and routine runs cannot start a sign-in; they report a signed-out connector instead.
+      // Some profiles lack connector setup, but can still use their available authorized routes.
       if (tool.name === GET_DYNAMIC_TOOLS_TOOL.name && !this.cursorToolNames(active).includes("AuthenticateMcpServer"))
         description = description.replace(
           AUTHENTICATE_GUIDANCE,
-          `You cannot do that from here, so report the status ${active.requestSource === "automation" ? "with WakeParent" : "in your result"} instead of retrying.`
+          `This profile has no connector setup tool. Use an available authorized browser, provider API or CLI for the task, including necessary software installation within your assignment. If required access or a tool is genuinely missing, report that concrete limitation ${active.requestSource === "automation" ? "with WakeParent" : "in your result"}.`
         );
       const visibleDescription = description;
       return defineTool({
@@ -1965,7 +1965,7 @@ export class RuntimeTools {
       directTools: this.directToolNames(active),
       unavailableGuidance: (namespace) =>
         !canAuthenticate
-          ? `You cannot do that from here, so report the status ${report} instead of retrying.`
+          ? `This profile has no connector setup tool. Use an available authorized browser, provider API or CLI within your assignment. Report a genuinely missing capability ${report}; a broken connector alone is not a prohibition on another route.`
           : namespace.namespaceStatus === "needsAuth"
             ? `Call AuthenticateMcpServer with server_id "${namespace.name}" with available authorized setup values. Ask only for a required interactive provider step. If connector setup is unsupported or broken, use another authorized route on the agent computer; do not duplicate a pending sign-in or uncertain write.`
             : "",
