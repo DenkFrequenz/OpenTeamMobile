@@ -8,6 +8,7 @@ These sources extend **OpenTeam 0.0.21**, commit `3318520cfe6559d9f50a25ba984111
 * The shared vault, custom HTTP services and TOTP require these extensions.
 * Model probes, custom model providers, fallback models and shared reply language require these extensions.
 * Computer restart and reset require the separate [native maintenance service](native/README.md).
+* Native hosts can configure [server access context](native/HOST-ACCESS.md) for main agents and delegated workers, including existing administrative access.
 
 The full app feature set requires the extensions. An unchanged upstream installation does not provide their additional HTTP routes. The Docker extension does not install native computer maintenance.
 
@@ -37,6 +38,7 @@ bun --filter @openteam/server build
 bun --filter @openteam/worker build
 bun --filter @openteam/computer build
 bun test apps/computer/test/runtime/delivery-failure.test.ts apps/computer/test/fetch-provider.test.ts apps/computer/test/search-provider.test.ts
+bun test packages/messaging/test/native-host-context.test.ts packages/messaging/test/platform-prompt.test.ts
 ```
 
 ## Docker deployment

@@ -1,5 +1,7 @@
 # Optional computer maintenance
 
+For native runtime descriptions and existing administrator access, see [Native host access](HOST-ACCESS.md). That configuration is independent of the optional maintenance service described below.
+
 This implementation targets a native Linux host with systemd. It is not a Docker maintenance service and is not automatically installed by the app or the extension script.
 
 ## Host requirements

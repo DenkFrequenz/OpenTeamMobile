@@ -11,6 +11,8 @@ import subprocess
 REVISION = "3318520cfe6559d9f50a25ba9841115cd6f26648"
 HERE = Path(__file__).resolve().parent
 FILES = {
+    "native/native-host-context.ts": "packages/messaging/src/native-host-context.ts",
+    "native/native-host-context.test.ts": "packages/messaging/test/native-host-context.test.ts",
     "fetch-provider.test.integrated.ts": "apps/computer/test/fetch-provider.test.ts",
     "search-provider.test.integrated.ts": "apps/computer/test/search-provider.test.ts",
     "shared-vault.ts": "apps/server/src/services/shared-vault.ts",
@@ -57,6 +59,16 @@ def prepare(root):
     # Native deployment defaults must not bind the Docker service only to its own loopback.
     replace("apps/computer/src/main.ts", 'process.env.OPENTEAM_COMPUTER_HOST ?? "127.0.0.1"',
             'process.env.OPENTEAM_COMPUTER_HOST ?? "0.0.0.0"')
+    # Opt-in native host facts replace the container description for all executing agents.
+    prompts = "packages/messaging/src/worker-prompts.ts"
+    replace(prompts, 'import type { SubagentType } from "@openteam/contracts";',
+            'import type { SubagentType } from "@openteam/contracts";\nimport { renderNativeHostContext } from "./native-host-context";')
+    replace(prompts,
+            'export const renderWorkerBoxSection = (input: { readOnly: boolean; workingDirectory: string }): string =>\n  [',
+            'export const renderWorkerBoxSection = (input: { readOnly: boolean; workingDirectory: string }): string =>\n  renderNativeHostContext(input.workingDirectory, input.readOnly) ?? [')
+    replace(prompts,
+            'export const renderMainBoxSection = (workingDirectory: string): string =>\n  [',
+            'export const renderMainBoxSection = (workingDirectory: string): string =>\n  renderNativeHostContext(workingDirectory, false) ?? [')
     dockerfile = "docker/computer.Dockerfile"
     updates[dockerfile] = ((root / dockerfile).read_text()
         + "\n# Open Team Mobile: read-only helper modules, no credentials.\n"

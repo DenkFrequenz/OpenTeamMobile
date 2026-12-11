@@ -1,5 +1,13 @@
 # Validation
 
+## Native host context correction, December 11, 2026
+
+This source update corrects the server instructions for native installations. The current Android release remains 1.0.3. Main agents and delegated workers receive the same configured host facts and existing administrative authorization. The container description remains unchanged unless native mode is explicitly enabled. Read only assignments retain their operation limits while allowing an authorized account switch for inspection.
+
+The 17 targeted messaging tests passed, including main and worker prompt assembly. Messaging, server and worker TypeScript checks and both production bundles passed. The extension installer passed validation and application to a clean copy of the pinned upstream commit; its three messaging files matched the built sources byte for byte. All 67 public source unit tests and the public source scan passed.
+
+This correction changes neither the client API nor Android code. It does not grant Unix privileges and does not guarantee every future model decision. Operators must configure their actual deployment as described in [Native host access](server-extension/native/HOST-ACCESS.md).
+
 ## Release identity
 
 The current release is **Open Team Mobile 1.0.3**, Android version code **9**, application ID `de.openteam.mobile.publicapp`. It uses the same signing certificate as the preceding public releases. The setup assistant starts without a configured server, account or provider key.
