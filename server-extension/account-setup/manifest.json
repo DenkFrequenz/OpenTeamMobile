@@ -4,7 +4,7 @@
     {
       "file": "apps/server/src/services/plugin-service.ts",
       "before": "091d46e79e6da0f5d9748bcaf2baed82af7a5d0cd5666298413730b60e0c9d8d",
-      "after": "17f00a2e70d7b9e7d281694721aa5e873d28b4250e608f85e29c72a07c4cf788"
+      "after": "6d52e83b147c23863f334f732015cb262fd9963f5b46676f03b072177dd807bf"
     },
     {
       "file": "apps/server/src/services/plugin/queries.ts",
@@ -85,6 +85,11 @@
       "file": "packages/messaging/test/platform-prompt.test.ts",
       "before": "f7caf6101712805c2129d2f1b062d25130d827a2d6e9e49fd1ec3f98828dcdbd",
       "after": "902e7acd49e9eb50c4676363739bc6bea70c0d0d59ff8a1ab2ed817132e6b926"
+    },
+    {
+      "file": "apps/server/test/plugin/direct-actions.test.ts",
+      "before": "d34bedcedc2e3e87b60f670a4c894ec97093a93373a0e0399ccc3006f13ad9e4",
+      "after": "4c3f913c271445772d2cc3f32da6576cc71285af9d0642c8b5517da84cf5e034"
     }
   ]
 }
