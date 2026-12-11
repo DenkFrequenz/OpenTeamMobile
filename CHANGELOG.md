@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.4
+
+* Fix agent files appearing as plain filenames without a downloadable attachment. Both single file messages and arrays of uploaded files are supported.
+* Keep captions, suppress redundant filename text and deduplicate attachment cards.
+* Validate file references and prevent repeated open actions while a file is loading.
+* Preserve the OpenTeam 0.0.21, API protocol 2 compatibility baseline.
+
+
 ## 1.0.3
 
 * Update the client core, contracts and server extensions to OpenTeam 0.0.21, API protocol 2.

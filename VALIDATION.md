@@ -1,5 +1,19 @@
 # Validation
 
+## Release 1.0.4: agent file attachments
+
+Public version **1.0.4**, Android version code **10**, keeps the existing application ID and signing certificate. The compatibility baseline remains OpenTeam 0.0.21, API protocol 2.
+
+Agent `SendMessage` persists a single file in `metadata.attachment`; client uploads use `metadata.attachments`. The app previously recognized only the array. Both forms now render file cards, including messages loaded from history. Captions are retained, redundant filename text is suppressed and duplicate references produce one card. Invalid references do not become download links.
+
+All 71 public unit tests passed. The two new production browser cases verify history and live delivery, captions, deduplication, authenticated CSV download with exact byte comparison and visible download errors. Three existing integration cases passed, including original image downloads and thumbnails. TypeScript, the production build, Android unit checks, release lint and the signed APK build passed.
+
+The new Android API 35 instrumentation case ran against the signed release APK. It exercised the actual native bridge and Android document picker, then compared the saved CSV checksum with the input. This complements the browser test of the full chat attachment flow. No replacement was made to the production bridge. The live server also returned an affected CSV with a checksum matching its asset ID.
+
+The native host context source correction below is retained. Its activation is a separate operator action and is not required for this client file fix. The historical sections below describe validation of earlier releases rather than additional tests repeated for 1.0.4.
+
+Download [Open Team Mobile 1.0.4](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.4). Its checksum file identifies the signed APK and matching source ZIP.
+
 ## Native host context correction, December 11, 2026
 
 This source update corrects the server instructions for native installations. The current Android release remains 1.0.3. Main agents and delegated workers receive the same configured host facts and existing administrative authorization. The container description remains unchanged unless native mode is explicitly enabled. Read only assignments retain their operation limits while allowing an authorized account switch for inspection.
@@ -8,9 +22,9 @@ The 17 targeted messaging tests passed, including main and worker prompt assembl
 
 This correction changes neither the client API nor Android code. It does not grant Unix privileges and does not guarantee every future model decision. Operators must configure their actual deployment as described in [Native host access](server-extension/native/HOST-ACCESS.md).
 
-## Release identity
+## Historical release 1.0.3 identity
 
-The current release is **Open Team Mobile 1.0.3**, Android version code **9**, application ID `de.openteam.mobile.publicapp`. It uses the same signing certificate as the preceding public releases. The setup assistant starts without a configured server, account or provider key.
+Release **Open Team Mobile 1.0.3** used Android version code **9**, application ID `de.openteam.mobile.publicapp`. It uses the same signing certificate as the preceding public releases. The setup assistant starts without a configured server, account or provider key.
 
 ## OpenTeam 0.0.21 integration
 
@@ -42,7 +56,7 @@ The existing native recording and notification code was not changed. Its Android
 
 A complete fresh deployment of every Docker image on an unrelated server is outside this baseline. Native maintenance requires its own compatible host setup. Vite still reports the size of the main JavaScript bundle; Android lint reports no errors.
 
-## Release artifacts
+## Historical release 1.0.3 artifacts
 
 Download [Open Team Mobile 1.0.3](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.3). The adjacent checksum file identifies the APK and matching public source archive.
 

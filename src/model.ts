@@ -74,16 +74,29 @@ export function mergeMessages(
         : a.createdAt.localeCompare(b.createdAt),
   );
 }
+function isAssetRef(value: unknown): value is AssetRef {
+  if (!value || typeof value !== "object") return false;
+  const file = value as Record<string, unknown>;
+  return (
+    typeof file.assetId === "string" && /^[a-f0-9]{64}$/.test(file.assetId) &&
+    typeof file.fileName === "string" && file.fileName.length > 0 && file.fileName.length <= 255 &&
+    typeof file.mimeType === "string" && file.mimeType.length > 0 && file.mimeType.length <= 120 &&
+    typeof file.byteSize === "number" && Number.isInteger(file.byteSize) && file.byteSize >= 0 && file.byteSize <= 200 * 1024 * 1024 &&
+    typeof file.kind === "string" && ["image", "video", "audio", "pdf", "text", "file"].includes(file.kind)
+  );
+}
 export function attachments(m: ChannelMessageView): AssetRef[] {
-  const v = metadata(m).attachments;
-  return Array.isArray(v)
-    ? v.filter(
-        (a): a is AssetRef =>
-          !!a &&
-          typeof a.assetId === "string" &&
-          typeof a.fileName === "string",
-      )
-    : [];
+  const data = metadata(m);
+  // Agent SendMessage uses a singular reference; client uploads use an array.
+  const candidates = [
+    ...(Array.isArray(data.attachments) ? data.attachments : []),
+    data.attachment,
+  ];
+  const files = new Map<string, AssetRef>();
+  for (const candidate of candidates)
+    if (isAssetRef(candidate) && !files.has(candidate.assetId))
+      files.set(candidate.assetId, candidate);
+  return [...files.values()];
 }
 export function channelLabel(channel: ChannelView, bots: BotView[]) {
   return channel.kind === "bot_dm"

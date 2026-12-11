@@ -151,6 +151,8 @@ export function FileCard({
     <>
       <button
         className={`file-card ${small ? "small" : ""}`}
+        disabled={a.busy}
+        aria-busy={a.busy}
         onClick={() => void view()}
       >
         {thumbnail && asset.kind === "image" ? (
@@ -201,6 +203,7 @@ export function FileCard({
             </Button>
             <Button
               variant="secondary"
+              disabled={a.busy}
               onClick={() =>
                 void a.run(async () =>
                   saveBlob(await assetBlob(asset), asset.fileName, true),
@@ -231,10 +234,14 @@ export function Message({
     m = metadata(message);
   const question = projectRichMessage(message);
   const isQuestion = question?.kind === "widget";
+  const files = attachments(message);
   const content =
-    isQuestion &&
+    (m.type === "attachment" &&
+      files.length === 1 &&
+      message.content.trim() === files[0].fileName) ||
+    (isQuestion &&
     markdownToPlainText(message.content) ===
-      markdownToPlainText(question.widget.prompt)
+      markdownToPlainText(question.widget.prompt))
       ? ""
       : message.content;
   const replyId = typeof m.replyTo === "string" ? m.replyTo : null;
@@ -258,7 +265,7 @@ export function Message({
           </blockquote>
         ) : null}
         {content ? <Markdown text={content} /> : null}
-        {attachments(message).map((a) => (
+        {files.map((a) => (
           <FileCard key={a.assetId} asset={a} />
         ))}
         <RichCards message={message} onScreen={onScreen} />
