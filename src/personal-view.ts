@@ -1,7 +1,7 @@
 import type { ChannelMessageView, ClientBootstrapView } from "./model";
 import { sequence } from "./model";
 
-/** Local, account-scoped deletion markers; never a second copy of message text. */
+/** Local account display preferences, kept outside all agent and server data. */
 export type PersonalView = {
   version: 1;
   messages: Record<string, string>;
@@ -9,6 +9,7 @@ export type PersonalView = {
   chats: Record<string, true>;
   bots: Record<string, string>;
   archived?: Record<string, true>;
+  remarks?: Record<string, string>;
 };
 export const emptyPersonalView = (): PersonalView => ({
   version: 1,

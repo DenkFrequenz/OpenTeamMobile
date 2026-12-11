@@ -21,6 +21,7 @@ import { channelLabel, isWorking, dateTime } from "./model";
 import { Avatar, Button, Empty, Field, Sheet } from "./ui";
 import { BotEditor, GroupEditor, RoutineEditor } from "./Team";
 import { Guide } from "./Guide";
+import { PersonalName } from "./PersonalRemark";
 export function Home({ navigate }: { navigate: (tab: string) => void }) {
   const s = useApp();
   const agentAction = useAgentAction();
@@ -179,7 +180,7 @@ export function Home({ navigate }: { navigate: (tab: string) => void }) {
                         group={c.kind === "group"}
                       />
                       <span>
-                        <strong>{channelLabel(c, bots)}</strong>
+                        <strong><PersonalName name={channelLabel(c, bots)} channelId={c.id} /></strong>
                         <small>
                           {s.drafts[c.id]?.content
                             ? `Entwurf: ${s.drafts[c.id].content}`

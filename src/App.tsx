@@ -73,6 +73,7 @@ import { Chat } from "./Chat";
 import { MarkdownPreview } from "./MarkdownPreview";
 import { Screen } from "./Screen";
 import { Home } from "./Home";
+import { PersonalName, PersonalRemarkEditor, RemarkAction } from "./PersonalRemark";
 function ChatRow({
   children,
   onOpen,
@@ -101,6 +102,7 @@ function Inbox({ onScreen }: { onScreen: (id: string) => void }) {
     name: string;
   } | null>(null);
   const [deletion, setDeletion] = useState<DeletionTarget | null>(null);
+  const [remark, setRemark] = useState<{ id: string; name: string } | null>(null);
   const s = useApp(),
     [filter, setFilter] = useState("all"),
     [query, setQuery] = useState(""),
@@ -233,7 +235,7 @@ function Inbox({ onScreen }: { onScreen: (id: string) => void }) {
                     </div>
                     <div className="chat-row-main">
                       <div className="row-between">
-                        <strong>{name}</strong>
+                        <strong><PersonalName name={name} channelId={c.id} /></strong>
                         <time>
                           {last
                             ? new Date(last.createdAt).toLocaleTimeString(
@@ -386,6 +388,7 @@ function Inbox({ onScreen }: { onScreen: (id: string) => void }) {
           onClose={() => setChatMenu(null)}
         >
           <div className="menu-stack chat-actions-menu">
+            <RemarkAction onClick={() => { setRemark(chatMenu); setChatMenu(null); }} />
             <Button
               variant="ghost"
               onClick={() => {
@@ -431,6 +434,8 @@ function Inbox({ onScreen }: { onScreen: (id: string) => void }) {
           <ErrorBox error={a.error} />
         </Sheet>
       ) : null}
+      {remark ? <PersonalRemarkEditor key={remark.id} channelId={remark.id}
+        name={remark.name} onClose={() => setRemark(null)} /> : null}
       {deletion ? (
         <DeletionDialog target={deletion} onClose={() => setDeletion(null)} />
       ) : null}

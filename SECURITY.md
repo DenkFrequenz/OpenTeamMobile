@@ -8,6 +8,10 @@ The browser development mode uses sessionStorage instead of Android Keystore. It
 
 The app contains no advertising or analytics SDK and does not send telemetry to DenkFrequenz. The selected server and any providers configured on it process requests under their own policies.
 
+## Personal notes
+
+Personal notes beside chat names are local display preferences. Android stores them in encrypted app storage, separately for each server address and account. They are excluded from Android backups and are never sent to the server, added to an agent profile or included in a message. Signing back into the same account on the same installation restores its notes. Uninstalling the app or clearing its data removes them. Notes are not synchronized to other devices.
+
 ## Shared server features
 
 Server administrators control their own installation and data. The server extensions provide a shared vault and shared model configuration for the team. They do not isolate unrelated tenants.

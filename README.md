@@ -3,9 +3,9 @@
 </p>
 
 <h1 align="center">Open Team Mobile</h1>
-<p align="center"><strong>Your OpenTeam server, on Android.</strong><br>Version 1.0.6 · By DenkFrequenz</p>
+<p align="center"><strong>Your OpenTeam server, on Android.</strong><br>Version 1.0.7 · By DenkFrequenz</p>
 <p align="center">
-  <a href="https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.6">Download APK</a> ·
+  <a href="https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.7">Download APK</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="#getting-started">Get started</a> ·
   <a href="https://github.com/DenkFrequenz/OpenTeamMobile/issues">Help and feedback</a>
@@ -19,14 +19,14 @@ The [mail delivery extension](server-extension/mail-delivery/README.md) adds dra
 
 **You choose the server and the providers.** The app ships with no configured account, server connection or API credentials. It contains no advertising or analytics SDK and does not send telemetry to DenkFrequenz.
 
-## What changed in 1.0.6
+## What changed in 1.0.7
 
-* Preserve voice recordings when switching apps or leaving a chat.
-* Recover saved recordings after reopening the app.
-* Queue voice messages before transcription and retain audio until delivery is confirmed.
-* Retry interrupted uploads in the original chat without duplicate messages.
+* Add a personal note after a name, such as `Hannah (Email)`.
+* Hold a chat in the list or open its menu and choose **Personal note** to add, change or remove it.
+* Keep notes private on your device, including while offline. They are never sent to agents or the server.
+* See your notes in chats, the team list and recent conversations.
 
-Read the [full changelog](CHANGELOG.md) for the release history or open the [latest release notes](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.6).
+Read the [full changelog](CHANGELOG.md) for the release history or open the [latest release notes](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.7).
 
 ## What you can do
 
@@ -42,7 +42,7 @@ Some features, including the shared vault and model fallback settings, require t
 ## Getting started
 
 1. **Prepare your server.** Install OpenTeam on your own Linux server using the [official instructions](https://openteam.so/docs). Enable authentication and use a valid HTTPS certificate. Read the [compatibility guide](server-extension/README.md) before choosing a server version.
-2. **Install the app.** Download `OpenTeamMobile1.0.6.apk` from the [1.0.6 release](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.6). Android 8 or later and a current Android System WebView are required. If Android asks, allow installation for the app used to open the APK.
+2. **Install the app.** Download `OpenTeamMobile1.0.7.apk` from the [1.0.7 release](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.7). Android 8 or later and a current Android System WebView are required. If Android asks, allow installation for the app used to open the APK.
 3. **Follow the setup assistant.** Start with the welcome screen, choose your language, acknowledge the project and privacy information, prepare your server and enter your server address and account details.
 4. **Connect your existing workspace.** Models, providers and settings are loaded from your server. Setup does not replace them or ask you to configure your provider keys again.
 5. **Start a conversation.** Open an existing chat or create your first agent. You can manage additional services later in Settings.

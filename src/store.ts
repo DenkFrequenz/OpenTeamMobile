@@ -951,6 +951,17 @@ export async function deleteMessageForMe(message: ChannelMessageView) {
     messages: { ...view.messages, [message.id]: message.channelId },
   }));
 }
+export async function setPersonalRemark(channelId: string, value: string) {
+  const remark = value.replace(/\s+/gu, " ").trim();
+  if (remark.length > 100)
+    throw new Error(t("Die Bemerkung darf höchstens 100 Zeichen enthalten."));
+  await changePersonalView((view) => {
+    const remarks = { ...view.remarks };
+    if (remark) remarks[channelId] = remark;
+    else delete remarks[channelId];
+    return { ...view, remarks };
+  });
+}
 export async function archiveChatForMe(channelId: string, archive = true) {
   await changePersonalView((view) => {
     const archived = { ...view.archived };

@@ -1,5 +1,13 @@
 # Validation
 
+## Release 1.0.7: personal notes
+
+Public version **1.0.7**, Android version code **13**, keeps the existing application ID and signing identity. Personal notes are local display preferences, separate from agent names, messages and server data. No server update is required.
+
+All 75 unit checks, TypeScript, the production build, Android unit checks, release lint and the signed APK build passed. Six browser scenarios verify creating, changing and removing notes, storage after reload, offline edits, a failed local write, account isolation, and the absence of note text from outgoing requests. They cover all six designs in light and dark themes, large text, narrow screens and the landscape editor.
+
+Two Android checks use the signed release APK with an isolated service fixture. They save through the actual interface, verify encrypted storage, recreate the Activity and recover the same note after a forced process restart. An initial emulator run hit an instrumentation focus timeout; repeating the restart scenario with the same APK passed. These checks do not represent testing on every physical handset.
+
 ## Release 1.0.6: voice recovery
 
 Public version **1.0.6**, Android version code **12**, retains the existing application ID and signing certificate. Recordings survive an app switch and remain recoverable in the original chat. Sending enters the durable outbox before transcription, retaining the audio until server confirmation or explicit discard. A stable delivery identifier prevents duplicate messages after retries. This update requires no server changes.

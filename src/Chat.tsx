@@ -49,6 +49,7 @@ import {
   type AssetRef,
 } from "./model";
 import { VoiceRecorder } from "./VoiceRecorder";
+import { PersonalName, PersonalRemarkEditor, RemarkAction } from "./PersonalRemark";
 import {
   Avatar,
   Badge,
@@ -111,6 +112,7 @@ function Library({
   );
 }
 export function Chat({ onScreen }: { onScreen: (id: string) => void }) {
+  const [remark, setRemark] = useState(false);
   const [deletion, setDeletion] = useState<DeletionTarget | null>(null);
   const s = useApp(),
     id = s.selected!,
@@ -233,7 +235,7 @@ export function Chat({ onScreen }: { onScreen: (id: string) => void }) {
             group={channel?.kind === "group"}
           />
           <span>
-            <strong>{name}</strong>
+            <strong><PersonalName name={name} channelId={id} /></strong>
             <small>
               {working
                 ? t("Arbeitet gerade \u2026")
@@ -548,6 +550,8 @@ export function Chat({ onScreen }: { onScreen: (id: string) => void }) {
           </>
         )}
       </div>
+      {remark ? <PersonalRemarkEditor channelId={id} name={name}
+        onClose={() => setRemark(false)} /> : null}
       {menu ? (
         <Sheet
           title={name}
@@ -555,6 +559,7 @@ export function Chat({ onScreen }: { onScreen: (id: string) => void }) {
           onClose={() => setMenu(false)}
         >
           <div className="menu-stack chat-actions-menu">
+            <RemarkAction onClick={() => { setMenu(false); setRemark(true); }} />
             <Button
               variant="ghost"
               onClick={() => {

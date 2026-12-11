@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.7
+
+* Add a personal note after a chat or agent name, such as `Hannah (Email)`.
+* Hold a chat in the list or open its menu to add, change or remove the note.
+* Show notes in chats, the team list and recent conversations.
+* Store notes locally using Android Keystore, separately for each server account. Notes work offline and are never included in messages, agent profiles or server requests.
+* Preserve notes across app restarts. This update requires no server changes.
+
 ## 1.0.6
 
 * Keep voice recordings when switching apps or leaving a chat.

@@ -1,4 +1,5 @@
 import { t } from "./locale";
+import { PersonalName } from "./PersonalRemark";
 import { useEffect, useState } from "react";
 import {
   Plus,
@@ -174,7 +175,7 @@ export function Team({
                       className="agent-name"
                       onClick={() => setProfile(b)}
                     >
-                      {b.name}
+                      <PersonalName name={b.name} channelId={b.dmChannelId} />
                     </button>
                   </h2>
                   <p className="agent-role">
@@ -288,7 +289,7 @@ export function Team({
                 <div className="group-row" key={c.id}>
                   <Avatar name={c.name} group />
                   <button className="row-label" onClick={() => open(c.id)}>
-                    <strong>{c.name}</strong>
+                    <strong><PersonalName name={c.name} channelId={c.id} /></strong>
                     <small>
                       {c.members.length}{" "}
                       {c.members.length === 1 ? "Agent" : t("Agenten")}

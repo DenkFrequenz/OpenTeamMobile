@@ -1099,5 +1099,11 @@
   "Aufnahme prüfen": "Review recording",
   "Sprachaufnahme gespeichert": "Voice recording saved",
   "Wird gespeichert …": "Saving …",
-  "Die Aufnahme ist in diesem Konto nicht verfügbar.": "This recording is not available in this account."
+  "Die Aufnahme ist in diesem Konto nicht verfügbar.": "This recording is not available in this account.",
+  "Persönliche Bemerkung": "Personal note",
+  "Nur für dich auf diesem Gerät. Nicht für den Agenten sichtbar.": "Only for you on this device. Not visible to the agent.",
+  "Bemerkung zu {name}": "Note for {name}",
+  "z. B. E-Mails": "e.g. Email",
+  "Bemerkung entfernen": "Remove note",
+  "Die Bemerkung darf höchstens 100 Zeichen enthalten.": "The note must contain no more than 100 characters."
 }

@@ -1,5 +1,13 @@
 # Acceptance tests against a real server
 
+## Personal note storage in the release app
+
+`PersonalRemarkAcceptanceTest` uses the isolated `tests/fixture-server.mjs` service and a disposable Android emulator. It does not need a real server account. Start the fixture, run `adb reverse tcp:19889 tcp:19889`, and install the signed release app plus the matching instrumentation APK with `OPENTEAM_ANDROID_TEST_BUILD=release`. Run `saveNoteThroughTheReleaseUi`, force stop the app, then run `recoverNoteAfterProcessRestart`. The first test saves through the real interface, checks encrypted storage and recreates the Activity. The second verifies the note after process death. Both methods belong to `de.openteam.mobile.PersonalRemarkAcceptanceTest`. The fixture session is restored to the prior test session afterward.
+
+The browser cases in `tests/e2e/personal-remarks.spec.ts` additionally cover request isolation, separate accounts, offline changes, storage errors, removal, large text and all six designs in light and dark themes.
+
+## Server integration suite
+
 The Android tests use the installed signed release app and actual server responses. They create agents, groups, routines, a skill and an MCP connection. Use a dedicated test server and a separate account.
 
 The reference setup uses OpenTeam 0.0.21 with the included server extensions, OpenAI for inference and transcription, and Android API 36. No credentials, private certificates or signing keys are included. The app connects through its normal sign in form.
