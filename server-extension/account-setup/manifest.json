@@ -64,7 +64,7 @@
     {
       "file": "packages/messaging/src/worker-prompts.ts",
       "before": "27d6b684e05f615888515456e251ec1ccfb951f0d3f87dc6e9726ecdb77dde4e",
-      "after": "51a207449d9427f3be03d2602367b4563b8d9441fbd5855ccbc8ea465177be0c"
+      "after": "ae707ffc19c383d6eeaa75cc91d079e74c57a87ebd7ff3fae1528e84c64b0b2b"
     },
     {
       "file": "packages/messaging/src/authorized-work.ts",
@@ -74,7 +74,17 @@
     {
       "file": "packages/messaging/test/authorized-work.test.ts",
       "before": null,
-      "after": "99bf2d10afa92911b31105e11512d720aa59d228ad593101193eafcafd6ccb64"
+      "after": "2abc0ee46dee38d2ee304d32844e1ac3d16b2a13d307c936bea22a46239517ca"
+    },
+    {
+      "file": "packages/messaging/src/index.ts",
+      "before": "b84550903c3f3640b56cd3a0feea94ec818654a4a387d403768fe4479635933b",
+      "after": "5d733d9a3b3c13cfcc65eccab97a14f1bf34cf69045559d028822c751bf0168f"
+    },
+    {
+      "file": "packages/messaging/test/platform-prompt.test.ts",
+      "before": "f7caf6101712805c2129d2f1b062d25130d827a2d6e9e49fd1ec3f98828dcdbd",
+      "after": "902e7acd49e9eb50c4676363739bc6bea70c0d0d59ff8a1ab2ed817132e6b926"
     }
   ]
 }

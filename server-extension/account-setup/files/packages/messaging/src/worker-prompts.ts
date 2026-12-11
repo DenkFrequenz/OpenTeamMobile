@@ -1,6 +1,5 @@
 import type { SubagentType } from "@openteam/contracts";
 import { renderNativeHostContext } from "./native-host-context";
-import { AUTHORIZED_WORK_INSTRUCTIONS } from "./authorized-work";
 import { formatTimeZoneWithOffset, resolveTimeZone } from "./timestamps";
 
 // The reference's worker prompt sections, adapted where they name what this computer lacks.
@@ -26,7 +25,7 @@ const BOX_INTRO = (registered: boolean) =>
  * hold no CopyToBox or CopyFromBox, so the file-transfer clause stops at the separate filesystems.
  */
 export const renderWorkerBoxSection = (input: { readOnly: boolean; workingDirectory: string }): string =>
-  [AUTHORIZED_WORK_INSTRUCTIONS, renderNativeHostContext(input.workingDirectory, input.readOnly) ?? [
+  renderNativeHostContext(input.workingDirectory, input.readOnly) ?? [
     "## Your box",
     BOX_INTRO(!input.readOnly),
     ...(input.readOnly
@@ -40,7 +39,7 @@ export const renderWorkerBoxSection = (input: { readOnly: boolean; workingDirect
     ...(input.readOnly
       ? []
       : ["- Your box and every registered user computer have separate filesystems, so a path on the box is not visible on any user computer and a path on one user computer is not visible elsewhere. Use machineId only with paths on the selected computer, and omit it for box paths."]),
-  ].join("\n")].join("\n\n");
+  ].join("\n");
 
 /**
  * The main agent's box section: it holds CopyToBox and CopyFromBox, so the file-transfer clause names them.
@@ -52,7 +51,7 @@ export const renderMainBoxSection = (workingDirectory: string): string =>
     "## Your box",
     BOX_INTRO(true),
     `- Use Read for line-numbered, paged text on the box, and for box images you need to see inline. Use Shell for commands, scratch work, risky operations, generating files, or anything that shouldn't run on a registered user computer. Shell starts in ${workingDirectory}, your scratch space on the box.`,
-    "- The box is shared with the user's other agents, which may be using it right now. Don't delete files or kill processes you didn't create; if the user asks you to, confirm first.",
+    "- The box is shared with the user's other agents, which may be using it right now. Remove their files or stop their processes only within the user's explicit instructions. Inspect the affected paths and running work first; resolve an unclear target without repeating an authorization already given.",
     "- Use poppler-utils to read PDFs.",
     "- Read, Shell, and the box's browser share one filesystem, so a file you create with Shell can be opened, uploaded, or imported in the browser, and browser downloads can be inspected with Read or processed with Shell. Move data between code and web apps through files on the box.",
     "- Your box and every registered user computer have separate filesystems, so a path on the box is not visible on any user computer and a path on one user computer is not visible elsewhere. Use machineId only with paths on the selected computer, omit it for box paths, and move files across with CopyToBox (their computer into /workspace/uploads or a box_path) and CopyFromBox (your box onto their disk).",

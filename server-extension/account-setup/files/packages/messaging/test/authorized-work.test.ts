@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { AUTHORIZED_WORK_INSTRUCTIONS } from "../src/authorized-work";
 import { renderPlatformBaseSystemPrompt } from "../src/platform-system-prompt";
-import { renderWorkerBoxSection } from "../src/worker-prompts";
+import { AgentMessaging } from "../src";
 import { referenceTool } from "../../contracts/src/tool-contracts";
 import { PLUGIN_WORKFLOW_HOST_CONTEXT } from "../../contracts/src/plugin-workflows";
 
@@ -19,11 +19,22 @@ test("background runs inherit the same task authorization", () => {
   expect(renderPlatformBaseSystemPrompt({ automationRun: "Authorized scheduled task" })).toContain(AUTHORIZED_WORK_INSTRUCTIONS);
 });
 
-test("workers get setup capabilities while preserving explicit assignment limits", () => {
-  for (const readOnly of [false, true]) {
-    const text = renderWorkerBoxSection({ workingDirectory: "/workspace/project", readOnly });
-    expect(text).toContain(AUTHORIZED_WORK_INSTRUCTIONS);
-    expect(text).toContain("Preserve explicit limits such as read-only assignments");
+test("executor, knowledge and graphical workers receive the same authorization at runtime", async () => {
+  for (const subagentType of ["executor", "knowledgeWork", "computerUse"]) {
+    for (const readOnly of [false, true]) {
+      const messaging = Object.assign(Object.create(AgentMessaging.prototype), {
+        userTimeZone: async () => "Europe/Berlin",
+        agentData: { renderWorkerSkillCatalog: async () => "" },
+        prisma: { bot: { findUniqueOrThrow: async () => ({
+          id: "worker", name: "Worker", defaultDirectory: "/workspace", todos: [],
+          subagentIdentity: { parentBotId: "parent", subagentType, readOnly },
+        }) } },
+      }) as AgentMessaging;
+      const { instructions } = await messaging.platformPrompt("worker", "context");
+      expect(instructions).toContain(AUTHORIZED_WORK_INSTRUCTIONS);
+      expect(instructions).not.toContain("is likewise not something to route around with a lower-level substitute");
+      if (readOnly) expect(instructions).toContain("Operate in readonly mode: do not modify anything.");
+    }
   }
 });
 
