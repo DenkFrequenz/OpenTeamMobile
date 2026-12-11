@@ -1,5 +1,19 @@
 # Validation
 
+## Release 1.0.5: chat lines and account setup
+
+Public version **1.0.5**, Android version code **11**, preserves the existing application ID and signing certificate. The compatibility baseline is OpenTeam 0.0.21, API protocol 2.
+
+Chat text preserves ordinary line breaks and blank paragraphs after sending and reopening. The connection screen saves current account fields before connecting, including accounts without OAuth, and stops if saving fails. Stored secrets that were not changed remain stored.
+
+All 75 public unit checks, TypeScript, the production build, Android unit checks, release lint and the signed APK build passed. Three production browser cases verify sending and reopening multiline messages, saving account fields before connection, and stopping after a failed save. These use an isolated server fixture. The 13 packaged web assets match the tested build, and the public source and APK scans found no private configuration.
+
+The included [account setup extension](server-extension/account-setup/README.md) exposes current connector setup fields and permits supplying already-authorized credentials to an existing account. It also removes connector-only restrictions on authorized browser, API and installed CLI alternatives. Installation of ordinary tools needed for a requested task is explicitly supported using existing administrative access. It does not grant operating-system privileges or bypass provider authentication requirements.
+
+The server patch passed 28 targeted tests, server and computer type checks, and server, worker and computer production builds. One existing email account was connected and verified on the live service using the supported configuration interface; no email was sent. This is not a claim that every provider or software installation has been tested. The extension requires a service reload; the mobile text rendering fix does not.
+
+Download [Open Team Mobile 1.0.5](https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.5). Its checksum file identifies the signed APK and matching public source archive.
+
 ## Release 1.0.4: agent file attachments
 
 Public version **1.0.4**, Android version code **10**, keeps the existing application ID and signing certificate. The compatibility baseline remains OpenTeam 0.0.21, API protocol 2.

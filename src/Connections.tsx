@@ -284,10 +284,10 @@ function Configure({
       <div className="actions wrap">
         <Button
           busy={a.busy}
+          disabled={!config}
           onClick={() =>
             void a.run(async () => {
-              if (connection.auth === "oauth") {
-                await api().savePluginConfiguration(connection.id, {
+              await api().savePluginConfiguration(connection.id, {
                   values,
                   secrets: Object.fromEntries(
                     Object.entries(secrets)
@@ -299,7 +299,8 @@ function Configure({
                   ),
                   oauthCallbackMode: "server",
                 });
-                setSecrets({});
+              setSecrets({});
+              if (connection.auth === "oauth") {
                 const r = await api().authenticatePlugin(connection.id);
                 setAuthorization(r.authorizationUrl);
                 await openLink(r.authorizationUrl);

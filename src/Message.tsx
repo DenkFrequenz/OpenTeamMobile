@@ -6,6 +6,7 @@ import { DeletionDialog } from "./DeletionDialog";
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { remarkChatBreaks } from "./remark-chat-breaks";
 import {
   Copy,
   Download,
@@ -55,7 +56,7 @@ export function Markdown({ text }: { text: string }) {
   return (
     <div className="markdown">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkChatBreaks]}
         skipHtml
         components={{
           code: Code,

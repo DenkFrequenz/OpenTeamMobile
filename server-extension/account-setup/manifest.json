@@ -1,0 +1,50 @@
+{
+  "baseline": "OpenTeam 0.0.21",
+  "files": [
+    {
+      "file": "apps/server/src/services/plugin-service.ts",
+      "before": "091d46e79e6da0f5d9748bcaf2baed82af7a5d0cd5666298413730b60e0c9d8d",
+      "after": "17f00a2e70d7b9e7d281694721aa5e873d28b4250e608f85e29c72a07c4cf788"
+    },
+    {
+      "file": "apps/server/src/services/plugin/queries.ts",
+      "before": "d3168e8f08432155ae43064ccf89bb5533c36d8bb7cabe550edeb70c81906c3b",
+      "after": "1f97e897be7615c554e6cbc7b38d902d001066fdaf357b3f5b5e22c7dcbe93fa"
+    },
+    {
+      "file": "apps/server/src/services/plugin/tool-arguments.ts",
+      "before": "7a721119eb63e2b33ea55ade2b1019010546b14849cbae2e0e9b3f823e8c67cc",
+      "after": "3ddee58b2ada15869e42f8aad0e0bea505df10eae0df511d3065f3c3ff921900"
+    },
+    {
+      "file": "packages/contracts/src/tool-contracts.ts",
+      "before": "4ad04668f321c49e9e591e167ea13574e6ed7e1da06325b2cb526c007a939115",
+      "after": "604428582c0138336f9d155903b0aa932ab4d4a67e8b4383945f9ef1f54e7ba1"
+    },
+    {
+      "file": "packages/contracts/src/reference-formatters.ts",
+      "before": "73194b40369d845b187d5a5fe4bdfb6c33b16584b8a279982f36d1c10e369872",
+      "after": "46895c30c060a522f310fa164a095487744eaef72fcf48902046593a321e8610"
+    },
+    {
+      "file": "apps/server/test/plugin/account-setup.test.ts",
+      "before": null,
+      "after": "b119840cf20c3d66b412c7cd98e5bf4a4607f5f09564c98bba2e6268fff3b191"
+    },
+    {
+      "file": "apps/computer/src/runtime/tools.ts",
+      "before": "0ad616a141ead917d0f893372e4dfa0c418ebfcf6c9df0413564ade92a470038",
+      "after": "97b34a8e6ff48fe273e7c3561f3c3945b16173469ffdbab6d8240af3bb65ec91"
+    },
+    {
+      "file": "apps/computer/src/runtime/prompt-context.ts",
+      "before": "4b1fe02e46d5fde4be53d77281e84a76bd72c007368e0d0e369c7e5441167abb",
+      "after": "69a9fcdd8e32cece961a7db831a53911e96819a3a24ec287a20f9bde2f300e9f"
+    },
+    {
+      "file": "packages/messaging/src/prompts/inline-workflows.ts",
+      "before": "67288e5ea2edc1c27798ad68e53374e97a56e949fdf9d45a4226d199b7ec8178",
+      "after": "b09b9fa3342d2f4d7556384b97cec31a3172c08fd6c2dd24a289a17c7a052de7"
+    }
+  ]
+}
