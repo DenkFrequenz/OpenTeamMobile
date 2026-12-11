@@ -367,7 +367,7 @@ export function Chat({ onScreen }: { onScreen: (id: string) => void }) {
           <article className="message mine outgoing" key={o.id}>
             <div className="message-name">{t("Du")}</div>
             <div className="bubble">
-              <Markdown text={o.content} />
+              <Markdown text={o.content || (o.voiceId ? t("Sprachaufnahme gespeichert") : "")} />
               {o.attachments.map((f) => (
                 <small key={f.assetId}>{f.fileName}</small>
               ))}
@@ -440,17 +440,11 @@ export function Chat({ onScreen }: { onScreen: (id: string) => void }) {
             {uploading}
           </div>
         ) : null}
-        {voice ? (
+        {voice || s.voiceDrafts[id] ? (
           <VoiceRecorder
-            onSend={async (text) => {
-              await enqueue(id, {
-                content: text,
-                attachments: [],
-                replyTo: draft.replyTo,
-              });
-              setAtBottom(true);
-              requestAnimationFrame(() => scrollBottom(true));
-            }}
+            channelId={id}
+            existing={s.voiceDrafts[id]}
+            replyTo={draft.replyTo}
             onClose={() => setVoice(false)}
           />
         ) : (

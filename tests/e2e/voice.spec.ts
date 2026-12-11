@@ -1,5 +1,5 @@
-import { goToServerSetup } from "./setup";
 import { test, expect, type Page } from "@playwright/test";
+import { goToServerSetup } from "./setup";
 const fixture = "http://127.0.0.1:19889";
 async function enter(page: Page) {
   await page.context().grantPermissions(["microphone"]);
@@ -15,7 +15,7 @@ async function enter(page: Page) {
 }
 async function record(page: Page) {
   await page.getByRole("button", { name: "Sprachnachricht aufnehmen" }).click();
-  await expect(page.locator(".voice-time")).toHaveText("0:01");
+  await expect.poll(async () => { const [minutes, seconds] = (await page.locator(".voice-time").innerText()).split(":").map(Number); return minutes * 60 + seconds; }).toBeGreaterThanOrEqual(1);
 }
 test.beforeEach(async ({ request }) => {
   await request.post(fixture + "/__test/reset");
@@ -94,16 +94,16 @@ test("transcription failure retains the recording for retry without duplicate se
   await page
     .getByRole("button", { name: "Aufnahme senden", exact: true })
     .click();
-  await expect(page.getByRole("alert")).toBeVisible();
-  await expect(page.locator(".message.mine")).toHaveCount(0);
-  await page.getByRole("button", { name: "Aufnahme erneut senden" }).click();
+  await expect(page.locator(".outgoing-error")).toBeVisible();
+  await expect(page.locator(".message.mine.outgoing")).toHaveCount(1);
+  await page.getByRole("button", { name: "Erneut prüfen" }).click();
   await expect(page.locator(".message.mine .markdown")).toHaveText(
     "Bitte fasse die neuesten Ergebnisse zusammen.",
   );
   expect(attempts).toBe(2);
 });
 
-test("a delayed transcription cannot send after leaving its chat", async ({
+test("sending continues in the original chat after leaving its view", async ({
   page,
   request,
 }) => {
@@ -125,13 +125,13 @@ test("a delayed transcription cannot send after leaving its chat", async ({
   await expect.poll(() => !!finish).toBe(true);
   await page.getByRole("button", { name: "Zurück zu den Chats" }).click();
   finish!();
-  await page.waitForTimeout(300);
+  await expect.poll(async () => { const state = await (await request.get(fixture + "/__test/state")).json(); return state.requests.filter((r: any) => r.method === "POST" && r.path.endsWith("/messages")).length; }).toBe(1);
   const state = await (await request.get(fixture + "/__test/state")).json();
   expect(
     state.requests.filter(
       (r: any) => r.method === "POST" && r.path.endsWith("/messages"),
     ),
-  ).toHaveLength(0);
+  ).toHaveLength(1);
 });
 
 test("the recording limit pauses instead of sending without a tap", async ({
@@ -221,3 +221,68 @@ for (const design of ["aurora", "botanik"]) {
     }
   });
 }
+
+test("switching apps preserves a playable recording through reload", async ({ page, request }) => {
+  await enter(page);
+  await record(page);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(page.locator(".voice-composer")).toHaveAttribute("data-phase", "saved");
+  await page.reload();
+  await expect(page.locator(".voice-composer")).toHaveAttribute("data-phase", "saved");
+  await expect(page.locator(".voice-time")).not.toHaveText("0:00");
+  await page.getByRole("button", { name: "Aufnahme senden", exact: true }).click();
+  await expect(page.locator(".message.mine:not(.outgoing) .markdown")).toHaveText("Bitte fasse die neuesten Ergebnisse zusammen.");
+  const state = await (await request.get(fixture + "/__test/state")).json();
+  expect(state.requests.filter((r: any) => r.path === "/api/v0/transcriptions")).toHaveLength(1);
+});
+
+test("leaving an unsent recording keeps it in its own chat", async ({ page, request }) => {
+  await enter(page);
+  await record(page);
+  await page.getByRole("button", { name: "Zurück zu den Chats" }).click();
+  await page.locator(".chat-row").filter({ hasText: "Leo" }).click();
+  await expect(page.locator(".voice-composer")).toHaveCount(0);
+  await page.getByRole("button", { name: "Zurück zu den Chats" }).click();
+  await page.locator(".chat-row").filter({ hasText: "Mira" }).click();
+  await expect(page.locator(".voice-composer")).toHaveAttribute("data-phase", "saved");
+  const state = await (await request.get(fixture + "/__test/state")).json();
+  expect(state.requests.filter((r: any) => r.path === "/api/v0/transcriptions")).toHaveLength(0);
+  await page.getByRole("button", { name: "Aufnahme verwerfen" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Sprachnachricht aufnehmen" })).toBeVisible();
+  await expect(page.locator(".voice-composer")).toHaveCount(0);
+});
+
+test("failed upload survives restart and resumes without a second send tap", async ({ page, request }) => {
+  await enter(page);
+  let available = false;
+  await page.route("**/api/v0/transcriptions", async route => {
+    if (!available) await route.fulfill({ status: 503, body: '{"error":"Temporarily unavailable"}' });
+    else await route.continue();
+  });
+  await record(page);
+  await page.getByRole("button", { name: "Aufnahme senden", exact: true }).click();
+  await expect(page.locator(".outgoing-error")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".message.mine.outgoing")).toHaveCount(1);
+  available = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(page.locator(".message.mine:not(.outgoing) .markdown")).toHaveText("Bitte fasse die neuesten Ergebnisse zusammen.", { timeout: 15000 });
+  const state = await (await request.get(fixture + "/__test/state")).json();
+  expect(state.requests.filter((r: any) => r.method === "POST" && r.path.endsWith("/messages"))).toHaveLength(1);
+});
+
+test("lost delivery acknowledgement is reconciled without a duplicate voice message", async ({ page, request }) => {
+  await enter(page);
+  await request.post(fixture + "/__test/drop-next");
+  await record(page);
+  await page.getByRole("button", { name: "Aufnahme senden", exact: true }).click();
+  await expect(page.locator(".message.mine:not(.outgoing) .markdown")).toHaveText("Bitte fasse die neuesten Ergebnisse zusammen.", { timeout: 15000 });
+  await page.reload();
+  await expect(page.locator(".message.mine:not(.outgoing)")).toHaveCount(1);
+  const state = await (await request.get(fixture + "/__test/state")).json();
+  expect(state.requests.filter((r: any) => r.method === "POST" && r.path.endsWith("/messages"))).toHaveLength(1);
+});

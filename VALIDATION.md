@@ -1,5 +1,12 @@
 # Validation
 
+## Release 1.0.6: voice recovery
+
+Public version **1.0.6**, Android version code **12**, retains the existing application ID and signing certificate. Recordings survive an app switch and remain recoverable in the original chat. Sending enters the durable outbox before transcription, retaining the audio until server confirmation or explicit discard. A stable delivery identifier prevents duplicate messages after retries. This update requires no server changes.
+
+The verification scenarios cover app switching, leaving and reopening a chat, a failed transcription followed by recovery, a lost delivery acknowledgement, pause and resume, discard, the duration limit and compact controls. Native checks use the signed APK with real MediaRecorder output and compare audio bytes after Activity recreation and a forced process restart. These checks use an emulator and isolated service fixtures; they do not represent a test on every physical handset.
+
+
 ## Release 1.0.5: chat lines and account setup
 
 Public version **1.0.5**, Android version code **11**, preserves the existing application ID and signing certificate. The compatibility baseline is OpenTeam 0.0.21, API protocol 2.

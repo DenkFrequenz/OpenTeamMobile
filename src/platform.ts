@@ -73,17 +73,18 @@ export interface MobileBridge {
       base64: string;
     }>;
   }>;
-  startRecording(): Promise<void>;
+  startRecording(options: { id: string }): Promise<void>;
   pauseRecording(): Promise<void>;
   resumeRecording(): Promise<void>;
   recordingLevel(): Promise<{ level: number }>;
-  stopRecording(options: { discard: boolean }): Promise<{
+  stopRecording(options: { id: string; discard: boolean }): Promise<{
     base64?: string;
     mimeType?: string;
+    seconds?: number;
   }>;
   addListener(
-    name: "notificationOpen" | "shared" | "recordingInterrupted",
-    callback: (data: { channelId?: string }) => void,
+    name: "notificationOpen" | "shared" | "recordingSaved",
+    callback: (data: { channelId?: string; id?: string; error?: string }) => void,
   ): Promise<PluginListenerHandle>;
 }
 export const native = registerPlugin<MobileBridge>("OpenTeamMobile");

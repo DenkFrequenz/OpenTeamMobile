@@ -27,6 +27,13 @@ export type Outgoing = {
   error?: string;
   attempts?: number;
   retryAt?: number;
+  voiceId?: string;
+};
+export type VoiceDraft = {
+  id: string;
+  channelId: string;
+  replyTo?: string;
+  createdAt: string;
 };
 export type Draft = {
   content: string;
@@ -38,6 +45,7 @@ export type Cache = {
   messages: Record<string, ChannelMessageView[]>;
   drafts: Record<string, Draft>;
   outbox: Outgoing[];
+  voiceDrafts: Record<string, VoiceDraft>;
   pinned: string[];
   active: string | null;
 };
@@ -46,6 +54,7 @@ export const emptyCache = (): Cache => ({
   messages: {},
   drafts: {},
   outbox: [],
+  voiceDrafts: {},
   pinned: [],
   active: null,
 });

@@ -687,7 +687,7 @@
   "Dieser Server hat keine Anmeldung aktiviert. Aktiviere den Zugriffsschutz in OpenTeam, bevor du ihn mit der App verbindest.": "This server does not have sign-in enabled. Enable access protection in OpenTeam before connecting it to the app.",
   "Der Server hat keine gültige Benutzerkennung geliefert.": "The server did not provide a valid user ID.",
   "Dieser Server verwendet Protokoll {n0}. Die App unterstützt Protokoll {n1} (OpenTeam v0.0.21).": "This server uses protocol {n0}. The app supports protocol {n1} (OpenTeam v0.0.21).",
-  "Der Chat wird gerade gelöscht. Bitte kurz warten.": "The chat is being deleted. Please wait a moment.",
+  "Der Chat wird gerade gelöscht. Bitte kurz warten.": "The chat is being deleted. Please wait.",
   "Die Nachricht wurde vom Server abgelehnt.": "The message was rejected by the server.",
   "Der Server prüft die Zustellung noch. Die App prüft automatisch weiter.": "The server is still checking delivery. The app will keep checking automatically.",
   "Die Datei ist zu groß. In dieser App sind maximal {n0} MB pro Datei möglich.": "The file is too large. This app allows a maximum of {n0} MB per file.",
@@ -1094,5 +1094,10 @@
   "Bestätigtes Ziel": "Verified destination",
   "Eingerichtetes Ziel": "Configured destination",
   "Konto prüfen": "Check account",
-  "Bitte melde dich erneut beim Dienst an, um die Verbindung wiederherzustellen.": "Sign in to the service again to restore the connection."
+  "Bitte melde dich erneut beim Dienst an, um die Verbindung wiederherzustellen.": "Sign in to the service again to restore the connection.",
+  "Aufnahme gespeichert": "Recording saved",
+  "Aufnahme prüfen": "Review recording",
+  "Sprachaufnahme gespeichert": "Voice recording saved",
+  "Wird gespeichert …": "Saving …",
+  "Die Aufnahme ist in diesem Konto nicht verfügbar.": "This recording is not available in this account."
 }

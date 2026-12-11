@@ -2,7 +2,7 @@
 
 ## Data storage and connections
 
-The Android app encrypts sessions and local app data through Android Keystore. Model and service credentials entered in the app are sent to the server selected by the user. No account, personal server connection or provider key is bundled with the app.
+The Android app encrypts sessions, message drafts and the local chat cache through Android Keystore. Model and service credentials entered in the app are sent to the server selected by the user. No account, personal server connection or provider key is bundled with the app.
 
 The browser development mode uses sessionStorage instead of Android Keystore. It is a development environment, not the Android storage implementation.
 
@@ -25,3 +25,7 @@ Include the affected version, a minimal reproduction using synthetic data and th
 ## Release handling
 
 Signing keys, test accounts and real API credentials remain outside the repository. The source check detects common secret formats and prohibited files, but it does not replace review of source, release assets and history before publication.
+
+## Voice recovery
+
+Android stores microphone recordings in its private app directory, excluded from backups and outside the temporary cache. The recording file is finalized when the app moves to the background. Audio remains available until the server confirms the resulting message or the user explicitly discards it. A queued send resumes after the app reconnects or reopens, using the original chat and delivery identifier. Removing app data or uninstalling the app also removes these recordings. The browser development build keeps audio checkpoints in IndexedDB.

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.6
+
+* Keep voice recordings when switching apps or leaving a chat.
+* Recover audio and queued messages after reopening the app.
+* Persist the send request before transcription and retry interrupted uploads in the original chat.
+* Keep the same delivery identifier across retries, including a lost server acknowledgement.
+* Remove saved audio only after confirmed delivery or explicit discard.
+* No server changes are required for this update.
+
+
 ## 1.0.5
 
 - Save entered account settings before connecting, including non-OAuth accounts. A failed save stops the connection attempt.

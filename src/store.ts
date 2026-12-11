@@ -1,4 +1,5 @@
 import { t } from "./locale";
+import { finishVoiceAudio, discardVoiceAudio } from "./voice-audio";
 import { useSyncExternalStore } from "react";
 import {
   emptyPersonalView,
@@ -36,6 +37,7 @@ import {
   type ChannelMessageView,
   type Draft,
   type Outgoing,
+  type VoiceDraft,
 } from "./model";
 export type AppState = Cache & {
   personalView: PersonalView;
@@ -191,6 +193,7 @@ function cache(): Cache {
     ),
     drafts: state.drafts,
     outbox: state.outbox,
+    voiceDrafts: state.voiceDrafts,
     pinned: state.pinned,
     active: state.selected,
   };
@@ -404,6 +407,7 @@ export async function refresh() {
         .map((m) => m.clientId)
         .filter(Boolean),
     );
+    const confirmedAudio = state.outbox.filter(o => o.voiceId && echoed.has(o.id));
     patch({
       bootstrap: b,
       messages,
@@ -417,7 +421,8 @@ export async function refresh() {
     });
     if (state.selected && !channelIds.has(state.selected)) selectChannel(null);
     if (state.selected) await loadChannel(state.selected, false);
-    void persist();
+    await persist();
+    for (const entry of confirmedAudio) await discardVoiceAudio(entry.voiceId!).catch(() => {});
   })().finally(() => {
     if (refreshTask === task) {
       refreshTask = null;
@@ -640,6 +645,43 @@ export async function enqueue(id: string, message?: Draft) {
   }
   void flushOutbox();
 }
+// A recording is registered durably before the microphone opens. Its UUID is
+// also the delivery nonce, so recovery cannot create a second message.
+export async function createVoiceDraft(channelId: string, replyTo?: string): Promise<VoiceDraft> {
+  if (!state.session) throw new Error(t("Bitte zuerst anmelden."));
+  if (state.voiceDrafts[channelId]) return state.voiceDrafts[channelId];
+  const draft: VoiceDraft = { id: crypto.randomUUID(), channelId, replyTo, createdAt: new Date().toISOString() };
+  patch({ voiceDrafts: { ...state.voiceDrafts, [channelId]: draft } });
+  await persist();
+  return draft;
+}
+export async function discardVoiceDraft(draft: VoiceDraft) {
+  const previous = state.voiceDrafts;
+  const next = { ...previous };
+  if (next[draft.channelId]?.id !== draft.id) return;
+  delete next[draft.channelId];
+  patch({ voiceDrafts: next });
+  try { await persist(); } catch (error) { patch({ voiceDrafts: previous }); throw error; }
+  await discardVoiceAudio(draft.id);
+}
+export async function enqueueVoice(draft: VoiceDraft) {
+  if (!state.session || state.voiceDrafts[draft.channelId]?.id !== draft.id)
+    throw new Error(t("Die Aufnahme ist in diesem Konto nicht verfügbar."));
+  if (deletingChannels.has(draft.channelId)) throw new Error(t("Der Chat wird gerade gelöscht. Bitte kurz warten."));
+  const current = generation;
+  const drafts = { ...state.voiceDrafts };
+  delete drafts[draft.channelId];
+  const bot = state.bootstrap?.bots.find(bot => bot.dmChannelId === draft.channelId);
+  const outgoing: Outgoing = { ...draft, conversationId: bot?.conversationId, voiceId: draft.id, content: "", attachments: [], state: "pending" };
+  patch({ voiceDrafts: drafts, outbox: [...state.outbox, outgoing] });
+  try { await persist(); } catch (error) {
+    if (current === generation) patch({ voiceDrafts: { ...state.voiceDrafts, [draft.channelId]: draft }, outbox: state.outbox.filter(entry => entry.id !== draft.id) });
+    throw error;
+  }
+  // Finish capture even while offline. The outbox owns both audio and sending.
+  void finishVoiceAudio(draft.id).catch(() => {});
+  void flushOutbox();
+}
 export async function retryOutgoing(id: string) {
   patch({
     outbox: state.outbox.map((o) =>
@@ -652,8 +694,10 @@ export async function retryOutgoing(id: string) {
   void flushOutbox();
 }
 export async function discardOutgoing(id: string) {
+  const entry = state.outbox.find(o => o.id === id);
   patch({ outbox: state.outbox.filter((o) => o.id !== id) });
   await persist();
+  if (entry?.voiceId) await discardVoiceAudio(entry.voiceId);
 }
 async function flushOutbox() {
   if (
@@ -681,6 +725,17 @@ async function flushOutbox() {
         ),
       });
       try {
+        let content = entry.content;
+        if (entry.voiceId && !content) {
+          const audio = await finishVoiceAudio(entry.voiceId);
+          if (current !== generation || !state.outbox.some(o => o.id === entry.id)) break;
+          content = (await owner.transcribeAudio(audio.blob)).text.trim();
+          if (current !== generation) break;
+          if (!state.outbox.some(o => o.id === entry.id)) continue;
+          if (!content) throw new Error(t("Es wurde keine Sprache erkannt. Bitte erneut versuchen."));
+          patch({ outbox: state.outbox.map(o => o.id === entry.id ? { ...o, content } : o) });
+          await persist();
+        }
         // A lost acknowledgement must be reconciled before the same nonce is retried.
         const status = await owner.messageDeliveryStatus(
           entry.channelId,
@@ -719,7 +774,7 @@ async function flushOutbox() {
             ? owner.sendDirectMessage.bind(null, entry.conversationId)
             : owner.sendChannelMessage.bind(null, entry.channelId);
           message = (
-            await send(entry.content, entry.attachments, entry.replyTo, {
+            await send(content, entry.attachments, entry.replyTo, {
               clientId: entry.id,
             })
           ).message;
@@ -736,6 +791,7 @@ async function flushOutbox() {
           outbox: state.outbox.filter((o) => o.id !== entry.id),
         });
         await persist();
+        if (entry.voiceId) await discardVoiceAudio(entry.voiceId).catch(() => {});
       } catch (e) {
         if (current !== generation) break;
         const automatic = retryableDelivery(e);

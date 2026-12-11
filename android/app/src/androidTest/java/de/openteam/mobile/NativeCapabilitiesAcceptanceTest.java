@@ -49,7 +49,7 @@ public class NativeCapabilitiesAcceptanceTest {
             SystemClock.sleep(1500);
             app.js("(()=>{window.Capacitor.Plugins.OpenTeamMobile.stopRecording({discard:false}).then(r=>window.recordingCheck.result={length:r.base64?.length,type:r.mimeType}).catch(e=>window.recordingCheck.error=String(e));return true;})()");
             app.waitFor("window.recordingCheck.result?.length>100 && window.recordingCheck.result.type==='audio/mp4'",20000);
-            app.js("(()=>{window.recordingCheck={};window.Capacitor.Plugins.OpenTeamMobile.addListener('recordingInterrupted',()=>window.recordingCheck.interrupted=true);window.Capacitor.Plugins.OpenTeamMobile.startRecording().then(()=>window.recordingCheck.started=true);return true;})()");
+            app.js("(()=>{window.recordingCheck={};window.Capacitor.Plugins.OpenTeamMobile.addListener('recordingSaved',()=>window.recordingCheck.interrupted=true);window.Capacitor.Plugins.OpenTeamMobile.startRecording().then(()=>window.recordingCheck.started=true);return true;})()");
             app.waitFor("window.recordingCheck.started===true",15000);
             SystemClock.sleep(1200);
             app.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED);

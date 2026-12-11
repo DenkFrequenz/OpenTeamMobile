@@ -32,8 +32,8 @@ public class OpenTeamMobilePlugin extends Plugin {
     private static final ExecutorService storageExecutor=Executors.newSingleThreadExecutor();
     private Vault vault;
     private Integer computerOrientation;
-    private MediaRecorder recorder;
-    private File recording;
+    private String recordingId;
+    private VoiceFiles voices(){return VoiceFiles.get(getContext());}
     private final java.util.concurrent.atomic.AtomicReference<byte[]> pendingFile=new java.util.concurrent.atomic.AtomicReference<>();
     @Override public void load(){vault=new Vault(getContext());}
     private interface Job{void run() throws Exception;}
@@ -105,7 +105,7 @@ public class OpenTeamMobilePlugin extends Plugin {
     }
     @PermissionCallback private void notificationResult(PluginCall call){if(getPermissionState("notifications")!=PermissionState.GRANTED){call.reject(tr("Bitte Benachrichtigungen in den Android-Einstellungen erlauben."));return;}setNotifications(call);}
     private void setNotifications(PluginCall call){try{boolean enabled=call.getBoolean("enabled",false);getContext().getSharedPreferences("receiver",0).edit().putBoolean("enabled",enabled).apply();Intent intent=new Intent(getContext(),MessageService.class);if(enabled)ContextCompat.startForegroundService(getContext(),intent);else getContext().stopService(intent);call.resolve(status());}catch(Exception e){getContext().getSharedPreferences("receiver",0).edit().putBoolean("enabled",false).apply();call.reject(safeError(e));}}
-    @PluginMethod public void openBatterySettings(PluginCall call){try{Intent intent=new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);getActivity().startActivity(intent);call.resolve();}catch(Exception e){call.reject(tr("Bitte unter Android-Einstellungen → Apps → Open Team Mobile → Akku den Hintergrundbetrieb erlauben."));}}
+    @PluginMethod public void openBatterySettings(PluginCall call){try{Intent intent=new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);getActivity().startActivity(intent);call.resolve();}catch(Exception e){call.reject(tr("Bitte unter Android-Einstellungen → Apps → OpenTeam Mobil → Akku den Hintergrundbetrieb erlauben."));}}
 
     @PluginMethod public void previewPdf(PluginCall call){background(call,()->{
         byte[] bytes=Base64.decode(call.getString("base64",""),Base64.DEFAULT);if(bytes.length>Net.MAX_BYTES)throw new IOException(tr("Datei zu groß"));
@@ -136,17 +136,24 @@ public class OpenTeamMobilePlugin extends Plugin {
     @PluginMethod public void startRecording(PluginCall call){if(getPermissionState("microphone")!=PermissionState.GRANTED){requestPermissionForAlias("microphone",call,"microphoneResult");return;}beginRecording(call);}
     @PermissionCallback private void microphoneResult(PluginCall call){if(getPermissionState("microphone")==PermissionState.GRANTED)beginRecording(call);else call.reject(tr("Bitte den Mikrofonzugriff erlauben, um eine Sprachnachricht aufzunehmen."));}
     private void beginRecording(PluginCall call){try{
-        if(recorder!=null)throw new IOException(tr("Es läuft bereits eine Aufnahme."));recording=File.createTempFile("voice-",".m4a",getContext().getCacheDir());
-        recorder=Build.VERSION.SDK_INT>=31?new MediaRecorder(getContext()):new MediaRecorder();recorder.setAudioSource(MediaRecorder.AudioSource.MIC);recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);recorder.setAudioSamplingRate(44100);recorder.setAudioEncodingBitRate(96000);recorder.setOutputFile(recording.getAbsolutePath());recorder.setMaxDuration(305000);recorder.prepare();recorder.start();call.resolve();
-    }catch(Exception e){discardRecording();call.reject(safeError(e));}}
+        String id=call.getString("id",UUID.randomUUID().toString());
+        voices().start(id,()->announce("recordingSaved",new JSObject().put("id",id)));recordingId=id;call.resolve();
+    }catch(Exception e){call.reject(safeError(e));}}
     @PluginMethod public void stopRecording(PluginCall call){try{
-        if(recorder==null){call.resolve(new JSObject());return;}boolean discard=call.getBoolean("discard",false);try{recorder.stop();}catch(RuntimeException e){if(!discard)throw new IOException(tr("Die Aufnahme war zu kurz. Bitte erneut versuchen."));}finally{recorder.release();recorder=null;}
-        JSObject result=new JSObject();if(!discard&&recording!=null){result.put("base64",Base64.encodeToString(Net.read(new FileInputStream(recording),Net.MAX_BYTES),Base64.NO_WRAP));result.put("mimeType","audio/mp4");}if(recording!=null)recording.delete();recording=null;call.resolve(result);
-    }catch(Exception e){discardRecording();call.reject(safeError(e));}}
-    @PluginMethod public void pauseRecording(PluginCall call){try{if(recorder==null)throw new IOException(tr("Aufnahme beendet"));recorder.pause();call.resolve();}catch(Exception e){call.reject(safeError(e));}}
-    @PluginMethod public void resumeRecording(PluginCall call){try{if(recorder==null)throw new IOException(tr("Aufnahme beendet"));recorder.resume();call.resolve();}catch(Exception e){call.reject(safeError(e));}}
-    @PluginMethod public void recordingLevel(PluginCall call){try{JSObject result=new JSObject();result.put("level",recorder==null?0:Math.min(1.0,recorder.getMaxAmplitude()/32768.0));call.resolve(result);}catch(Exception e){call.resolve(new JSObject().put("level",0));}}
-    private void discardRecording(){if(recorder!=null){try{recorder.stop();}catch(Exception ignored){}recorder.release();recorder=null;}if(recording!=null)recording.delete();recording=null;}
-    @Override protected void handleOnPause(){if(recorder!=null){discardRecording();announce("recordingInterrupted",new JSObject());}}
-    @Override protected void handleOnDestroy(){discardRecording();executor.shutdownNow();}
+        String id=call.getString("id",recordingId);
+        if(id==null){call.resolve(new JSObject());return;}
+        if(call.getBoolean("discard",false)){voices().discard(id);call.resolve();}
+        else call.resolve(voices().read(id));
+    }catch(Exception e){call.reject(safeError(e));}}
+    @PluginMethod public void pauseRecording(PluginCall call){try{voices().pause(recordingId);call.resolve();}catch(Exception e){call.reject(safeError(e));}}
+    @PluginMethod public void resumeRecording(PluginCall call){try{voices().resume(recordingId);call.resolve();}catch(Exception e){call.reject(safeError(e));}}
+    @PluginMethod public void recordingLevel(PluginCall call){try{call.resolve(new JSObject().put("level",voices().level(recordingId)));}catch(Exception e){call.resolve(new JSObject().put("level",0));}}
+    private void preserveRecording(){
+        if(!voices().isActive(recordingId))return;
+        JSObject event=new JSObject().put("id",recordingId);
+        try{voices().finish(recordingId);}catch(Exception e){event.put("error",safeError(e));}
+        announce("recordingSaved",event);
+    }
+    @Override protected void handleOnPause(){preserveRecording();}
+    @Override protected void handleOnDestroy(){preserveRecording();executor.shutdownNow();}
 }
