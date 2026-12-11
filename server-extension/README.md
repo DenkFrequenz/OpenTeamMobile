@@ -26,6 +26,17 @@ python3 OpenTeamMobile/server-extension/apply.py OpenTeamServer
 git -C OpenTeamServer diff --stat
 ```
 
+Apply the account setup and mail delivery updates after the base extension and before building the runtime:
+
+```bash
+python3 OpenTeamMobile/server-extension/account-setup/apply.py OpenTeamServer --check
+python3 OpenTeamMobile/server-extension/account-setup/apply.py OpenTeamServer
+python3 OpenTeamMobile/server-extension/mail-delivery/apply.py OpenTeamServer --check
+python3 OpenTeamMobile/server-extension/mail-delivery/apply.py OpenTeamServer
+```
+
+Each update validates all source hashes before writing. The required order is base extension, account setup, then mail delivery. Regenerate the bundled plugins with `bun --filter @openteam/plugins generate` before building the server, worker and computer.
+
 The script validates the commit, original files and destination paths before writing. It does not access credentials or a running installation. A different or modified checkout is rejected. File mappings are documented in the script.
 
 To check the runtime sources:
@@ -79,3 +90,7 @@ npm test
 python3 -m unittest discover -s server-extension -p 'test_*.py'
 python3 -m unittest discover -s server-extension/native -p test_computer_lifecycle.py
 ```
+
+## Mail delivery update
+
+The [mail delivery extension](mail-delivery/README.md) adds conversational draft approval, owner controlled standing permissions and HTML signatures with embedded images. Review remains enabled by default. It runs on the existing server and works with both editions of the Android client.

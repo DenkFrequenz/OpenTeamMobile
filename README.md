@@ -15,6 +15,8 @@ An independent, open source Android app for your own OpenTeam server. Bring your
 
 Tested server: **OpenTeam 0.0.21 with API protocol 2** and the included server extensions. See the [validation report](VALIDATION.md) for the integration test baseline.
 
+The [mail delivery extension](server-extension/mail-delivery/README.md) adds draft approval through conversation, standing permissions and HTML signatures with embedded images. Draft review remains the default. This server update works with the existing Android app.
+
 **You choose the server and the providers.** The app ships with no configured account, server connection or API credentials. It contains no advertising or analytics SDK and does not send telemetry to DenkFrequenz.
 
 ## What changed in 1.0.6

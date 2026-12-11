@@ -86,3 +86,20 @@ APK SHA256: `3e1622b30e92454baaedffcbaeb2b45b81a3d5315f89f55bf2b72555fafb7754`
 Signing certificate SHA256: `c790e01531d25ee08588f026d531bf39ba558f99556c4e683fdebe0533610ed9`
 
 GitHub checks are available on the [Actions page](https://github.com/DenkFrequenz/OpenTeamMobile/actions).
+
+## Mail delivery extension, 11 December 2026
+
+This server update keeps Android version 1.0.6 unchanged. It adds conversational approval of a saved draft, explicit standing permissions, HTML bodies and embedded images. Default review stays enabled for existing and new agents. A request to see a draft overrides a standing permission for that message.
+
+Validation on OpenTeam 0.0.21 with API protocol 2:
+
+* 93 tests passed across 10 contract, messaging, connector and server integration test files. No tests failed.
+* The server integration tests used a separate database. SMTP delivery used an in memory transport. No email was sent to a real recipient.
+* Covered approval of an existing draft, repeated approval, cancellation, agent ownership, single message permission, explicit previews and saved preference changes in both directions.
+* Covered MIME HTML and Content IDs, frozen attachment bytes and removal of stale HTML after a plain text edit.
+* Server and computer type checks passed. Server, worker and computer builds passed.
+* The 26 file installer passed baseline checks, exact output hashes, repeated application and protection of unrelated local changes.
+* The complete extension sequence was applied to a clean checkout of the pinned upstream commit. All 39 final source files from the account setup and mail updates matched their manifests.
+* After activation, all runtime services and authenticated API checks passed. Existing account configuration and review preferences were preserved. Compiled instructions, cached skills and all worker types include the updated approval rules.
+
+The tests verify protocol and application behavior. They do not guarantee that a language model interprets every ambiguous instruction correctly. This update did not repeat Android device testing because it changes only the server.

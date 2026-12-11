@@ -1,0 +1,136 @@
+{
+  "baseline": "OpenTeam 0.0.21 with the account setup and authorized work extension",
+  "revision": "mail-delivery-2026-12-11",
+  "files": [
+    {
+      "file": "apps/server/src/services/connector-draft-reminder.ts",
+      "before": "0c7b4318522322e3a56cf796cc851c1c91e948c18bd2d52680313c7f8257d31c",
+      "after": "18bde3ece6936ebcb4ac10657085bec7085969b0a6c6b97103e0eaed47e1bb27"
+    },
+    {
+      "file": "apps/server/src/services/external-draft-service.ts",
+      "before": "193acddb62a25b948189da3c27d01d3cc11c98043df3603fb252f53931a739d9",
+      "after": "2881b3f4fcd0c6b8568eda23fc4d684cdebac097eff9c81f3814f80c9fca2eb9"
+    },
+    {
+      "file": "apps/server/src/update-state.ts",
+      "before": "2428337d204acee6e30259a8cc4da55ecd5843ddd83990c4cc774a4c6c1bcfd8",
+      "after": "047de779cb2fbce92c8501ea3313511e32c22486b8d07824a82406159d14ddf6"
+    },
+    {
+      "file": "apps/server/test/external-draft.integration.test.ts",
+      "before": "054a659618fae31fd980ea38be7fff5ad951befbd2481e0657c80b5c8e6dbdc2",
+      "after": "b28a35ba63306b8c957f3d908308d0feb4855c48e4b18dc95519792e8cf7c293"
+    },
+    {
+      "file": "apps/server/test/state-tools.integration.test.ts",
+      "before": "6d5953c6f6cde817cabd770f6f0e05eae90cfdc300d9dabddfc8c41563bee2a8",
+      "after": "11ab094997ddda37cdb16021bdb91e3435ca88af5a8f34cfb39368072dbe6678"
+    },
+    {
+      "file": "packages/contracts/src/external-draft-body.ts",
+      "before": "288b7dfbd5b52bf124bd0760ad21fdb0b58d34c156499c2a46fa7048287c4efd",
+      "after": "6c85e89686d3e6b5270529ba74f1209f464219dc9c8bc9653e4f8f91f801f90b"
+    },
+    {
+      "file": "packages/contracts/src/external-draft.ts",
+      "before": "8c53e11700e1e06ca8abb07112add264d9ea10b70effe71242a0257d30fa8e70",
+      "after": "88819bb23170bbb99e9fa8166b792b51f91b4b92a1890b4d7598738b5956e4c2"
+    },
+    {
+      "file": "packages/contracts/src/reference-main-parsers.ts",
+      "before": "723a5f0b75729eea0072756d6f9316a9b57a152cc53b396de30026f4abb02370",
+      "after": "869dfda9908cf12394be9e62d3c9e0ca869780ce645d35daae11f23b2db690de"
+    },
+    {
+      "file": "packages/contracts/src/tool-contracts.ts",
+      "before": "e07f868431d76a0f15043661a02fd3ec463813985bfe8b4668c1265fad4f04c9",
+      "after": "95c47b7af21191f9893735ace4c4cf39bdd4837c6f8630313e01d43f3e3c36d9"
+    },
+    {
+      "file": "packages/contracts/src/tool-results.ts",
+      "before": "df365a95c42c642dcece3c663e3c1046f6a0303c48bd0ce9589e8e4e3075185b",
+      "after": "6e224aa0eac111dc7fac7ecac9b99d6c2bb3f0272875bb165d2cfd03fa3bd6c5"
+    },
+    {
+      "file": "packages/contracts/test/rich-mail.test.ts",
+      "before": null,
+      "after": "c355c9abe5af3845ed60f4b1fcbb645be267fd28a304a17322fd9a28a672068e"
+    },
+    {
+      "file": "packages/messaging/src/automation-results.ts",
+      "before": "89995a07dea17780533e71c07513cd6e25bb579c69f4023600a12ce309f122fc",
+      "after": "3a273e1ef2a1949d5280be6e9459e1e3785110213efb23d21375763d3c492a97"
+    },
+    {
+      "file": "packages/messaging/src/index.ts",
+      "before": "5d733d9a3b3c13cfcc65eccab97a14f1bf34cf69045559d028822c751bf0168f",
+      "after": "dc3305a17eb844e5dd9771429c271daa8df5728582b0904b867c2986bcd7e95c"
+    },
+    {
+      "file": "packages/messaging/src/prompts/inline-workflows.ts",
+      "before": "b09b9fa3342d2f4d7556384b97cec31a3172c08fd6c2dd24a289a17c7a052de7",
+      "after": "dce57bb39e1786f0b6ff8eabda90f8d8db60ee4cfd31b83b568467c9bbde70ec"
+    },
+    {
+      "file": "packages/messaging/src/prompts/managed-skills.json",
+      "before": "a0e91ea7e0031e3cd3ef996acd0b043fc35512a179979871969b39608f5296c6",
+      "after": "98f7440d06072d4dd21e578af857778613e91234790b44aff0b056af734f9d58"
+    },
+    {
+      "file": "packages/messaging/src/prompts/platform.json",
+      "before": "c90010256f3e1bb14bd13a52ae1b078c37c3975910ce8fcdba10fbd3a355ad55",
+      "after": "2bfe26cd6b91ad083f280e1658275d8caca70030d3ec70c1f401ed88c59dbdf2"
+    },
+    {
+      "file": "packages/messaging/test/platform-prompt.test.ts",
+      "before": "902e7acd49e9eb50c4676363739bc6bea70c0d0d59ff8a1ab2ed817132e6b926",
+      "after": "e9777dd1afd23e3514fbcc02dc09baa27d86cbced5715ad8302515781e1df432"
+    },
+    {
+      "file": "packages/plugins/email/connector/mailbox.ts",
+      "before": "33ebb31f6cfd9d6ca1cb6f43d3394a9550440e54be9d0ed3e63d3108b2636d89",
+      "after": "3749df7baf24535b59274bd3d3c2d53d7802f918debdb964fb3c5ee37e86d872"
+    },
+    {
+      "file": "packages/plugins/email/connector/server.ts",
+      "before": "99c5993fc7eed58340d50868983c9225c408c63d9689c49f915d10c53de453f6",
+      "after": "9534a5824cfb6fe2d4c2ee08f7a3b6226d9b485c620414843246a1448ea1d939"
+    },
+    {
+      "file": "packages/plugins/email/connector/test/email.test.ts",
+      "before": "2c31b411287bd596a1cafab5a2acb397bb309f81a86433dafbbf2952eb906aaa",
+      "after": "98fd2b96e4c23c80c4bfb895f3c8f3814cb5d2d1456b9fd193b79d2004ffe531"
+    },
+    {
+      "file": "packages/plugins/email/plugin.json",
+      "before": "00eff00ef9317253700056b736b86a942d3f3393fd3230bb3f60f779b60f063e",
+      "after": "edc0c533b4fa0ef6c1e6f1b3c9b7c155bfe5e7e3084ef988a80573d70c70f667"
+    },
+    {
+      "file": "packages/plugins/email/skills/email-mailbox/SKILL.md",
+      "before": "a522544b7fb773baf2aada61e25debee9f5ded7e66ea0656d2f4db57ac138ad8",
+      "after": "bbe97073923372accce5b2a7c882a43b9d5e88bb0dbb0478d0fc98d05f832dd0"
+    },
+    {
+      "file": "packages/plugins/gmail/connector/messages.ts",
+      "before": "18ad3219f2af6c1c2fca8982d97a90c2b643af481fb1121d8dfb4bbb25a51308",
+      "after": "2c892df14599fcb4ef15223b9f28e712c93067966fc806ecd296bef6744923d8"
+    },
+    {
+      "file": "packages/plugins/gmail/connector/server.ts",
+      "before": "4b32b0a2887ac385106f397bf26a9fda827b67ca12bfdc6fc44a7a4cc81d5ada",
+      "after": "d24278589156ffedb65e2c3ec8b761d1fc729c2554aab6f748568df8fe7c793f"
+    },
+    {
+      "file": "packages/plugins/gmail/connector/test/gmail.test.ts",
+      "before": "ddf49eeba30f7889f62ee229ec6fd9cdd1ddfff348008edb3675496330ce8190",
+      "after": "a25e76d59f2dedaefb29f3cd5eb1eeff3c29ce7af900725aa6a6f6eac9472ab2"
+    },
+    {
+      "file": "packages/plugins/gmail/plugin.json",
+      "before": "309fcf2a763b5fba640b345e980f238d14e0369a80dacd2534f938237d64324b",
+      "after": "959d0a092e1cbb6d3b2943eeda4647b87d39f95426627c5ad4480b589b6a6561"
+    }
+  ]
+}

@@ -7,3 +7,12 @@ The shared authorization instructions apply to existing and newly created agents
 Plugin installation, custom connector setup, provider workflow compatibility and computer-tool descriptions follow the same rules. Installation is not denied merely because an authorized task continues in a worker, background run or group chat. Idempotency and cancellation remain enforced. No individual agent profile needs editing. Running services need reloading to pick up the changed code.
 
 `manifest.json` identifies the exact base and updated source hashes. Apply these files only to the matching OpenTeam source, then run the included account setup tests, authorization prompt tests, contract tests and TypeScript checks, and rebuild server, worker and computer. Reload the services after active agent work has finished. The accompanying Android app saves current form values before connecting, including non-OAuth accounts. No credentials or deployment configuration are included.
+
+After applying the base extension, use the included installer:
+
+```bash
+python3 OpenTeamMobile/server-extension/account-setup/apply.py OpenTeamServer --check
+python3 OpenTeamMobile/server-extension/account-setup/apply.py OpenTeamServer
+```
+
+Apply the mail delivery extension next, then regenerate the plugin registry and build the runtime. Already applied files are accepted without changes. A different source baseline is rejected before any files are written.
