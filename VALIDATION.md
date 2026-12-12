@@ -1,5 +1,13 @@
 # Validation
 
+## Release 1.0.9: saved accounts in the shared vault
+
+Public version **1.0.9**, Android version code **15**, preserves the public application ID and signing certificate. Existing server account storage is reused; no server changes or migration are required. The overview reads only the existing redacted account metadata.
+
+All 83 unit checks, TypeScript, production build, Android unit checks, release lint and signed APK validation passed. Five browser scenarios cover the saved mailbox, search, opening account settings, preserving an omitted password, automatic refresh, disconnected states, loading errors, manual logins and payment cards. Layout checks cover all six designs, light and dark themes, large text, narrow screens and landscape.
+
+The public source and APK are scanned for private configuration. Packaged web assets are compared with the built files. Native speech code is unchanged from 1.0.8 and was not retested for this UI change. The physical handset was not tested. See the preceding release section for the native speech checks.
+
 ## Release 1.0.8: message reading and Tavily configuration
 
 Public version **1.0.8**, Android version code **14**, retains its existing application ID and signing certificate. The private edition has a separate version series.

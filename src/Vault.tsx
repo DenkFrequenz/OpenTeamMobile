@@ -1,5 +1,5 @@
-import { t } from "./locale";
-import { useEffect, useState } from "react";
+import { t, statusLabel } from "./locale";
+import { useEffect, useRef, useState } from "react";
 import {
   CreditCard,
   KeyRound,
@@ -9,8 +9,13 @@ import {
   EyeOff,
   Trash2,
   ChevronRight,
+  Mail,
+  Plug,
+  RefreshCw,
 } from "lucide-react";
-import { request, toast } from "./store";
+import { api, request, toast } from "./store";
+import { Configure } from "./Connections";
+import { accountMatches, vaultAccounts, type VaultAccount } from "./vault-accounts";
 import {
   Badge,
   Button,
@@ -332,19 +337,36 @@ export function Vault({ onClose }: { onClose: () => void }) {
     [query, setQuery] = useState(""),
     [edit, setEdit] = useState<Entry | null>(null),
     [create, setCreate] = useState<Kind | null>(null),
-    [service, setService] = useState("custom");
+    [service, setService] = useState("custom"),
+    [accounts, setAccounts] = useState<VaultAccount[]>([]),
+    [account, setAccount] = useState<VaultAccount | null>(null);
   const a = useAction();
-  const load = () =>
-    void a.run(async () =>
-      setEntries(
-        (
-          await request<{
-            entries: Entry[];
-          }>("/api/v0/private-vault")
-        ).entries,
-      ),
-    );
-  useEffect(load, []);
+  const b = useAction();
+  const generation = useRef(0);
+  const load = () => {
+    const revision = ++generation.current;
+    void a.run(async () => {
+      const result = await request<{ entries: Entry[] }>("/api/v0/private-vault");
+      if (revision === generation.current) setEntries(result.entries);
+    });
+    void b.run(async () => {
+      const result = vaultAccounts(await api().pluginSettings());
+      if (revision !== generation.current) return;
+      setAccounts(result);
+      setAccount(current => current ? result.find(value => value.id === current.id) ?? null : null);
+    });
+  };
+  useEffect(() => {
+    load();
+    const refresh = () => { if (document.visibilityState === "visible") load(); };
+    document.addEventListener("visibilitychange", refresh);
+    const timer = setInterval(refresh, 15000);
+    return () => {
+      generation.current++;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
   const visible = entries.filter(
     (e) =>
       e.kind !== "api" &&
@@ -352,6 +374,7 @@ export function Vault({ onClose }: { onClose: () => void }) {
         .toLocaleLowerCase("de")
         .includes(query.toLocaleLowerCase("de")),
   );
+  const visibleAccounts = accounts.filter(value => accountMatches(value, query));
   return (
     <SettingsPage
       contained={false}
@@ -372,7 +395,7 @@ export function Vault({ onClose }: { onClose: () => void }) {
           <>
             <p>
               {t(
-                "Passwörter, 2FA-Codes und Zahlungskarten für dein Team, verschlüsselt auf deinem Server.",
+                "Manuell hinterlegte Passwörter, 2FA-Codes und Zahlungskarten werden verschlüsselt auf deinem Server gespeichert. Bereits eingerichtete Dienstkonten erscheinen hier ebenfalls und öffnen direkt ihre Kontoeinstellungen.",
               )}
             </p>
             <p>
@@ -403,8 +426,14 @@ export function Vault({ onClose }: { onClose: () => void }) {
           );
         })}
       </div>
+      <div className="actions">
+        <Button variant="ghost" onClick={load} busy={a.busy || b.busy}>
+          <RefreshCw size={18} />{t("Aktualisieren")}
+        </Button>
+      </div>
       <ErrorBox error={a.error} />
-      {!visible.length && !a.busy ? (
+      <ErrorBox error={b.error ? t("Dienstkonten konnten nicht geladen werden: {error}", { error: b.error }) : null} />
+      {!visible.length && !visibleAccounts.length && !a.busy && !b.busy && !a.error && !b.error ? (
         <Empty
           icon={<LockKeyhole />}
           title={
@@ -418,7 +447,7 @@ export function Vault({ onClose }: { onClose: () => void }) {
           )}
         </Empty>
       ) : null}
-      <div className={`vault-list ${visible.length ? "settings-list" : ""}`}>
+      <div className={`vault-list ${visible.length || visibleAccounts.length ? "settings-list" : ""}`}>
         {visible.map((entry) => {
           const Icon = icons[entry.kind];
           return (
@@ -446,6 +475,24 @@ export function Vault({ onClose }: { onClose: () => void }) {
             </button>
           );
         })}
+        {visibleAccounts.map(value => {
+          const connection = value.connection;
+          const Icon = connection.pluginKey === "email" ? Mail : Plug;
+          return (
+            <button className="vault-row vault-account-row" key={`account:${value.id}`} onClick={() => setAccount(value)}>
+              <span className="vault-icon"><Icon size={22} /></span>
+              <span className="vault-row-copy">
+                <strong>{connection.name}</strong>
+                <small>{value.identity || value.service}</small>
+                <Badge tone={connection.status === "ready" ? "good" : "neutral"}>
+                  {connection.status === "ready" ? t("Verbunden") : statusLabel(connection.status)}
+                </Badge>
+                <small>{t("Gespeichertes Dienstkonto")}</small>
+              </span>
+              <ChevronRight size={18} />
+            </button>
+          );
+        })}
       </div>
       {create ? (
         <CredentialEditor
@@ -461,6 +508,7 @@ export function Vault({ onClose }: { onClose: () => void }) {
           onDone={load}
         />
       ) : null}
+      {account ? <Configure connection={account.connection} onClose={() => setAccount(null)} onDone={load} /> : null}
     </SettingsPage>
   );
 }

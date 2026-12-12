@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.9
+
+* Show configured service accounts alongside manual credentials in the shared vault, including accounts created by existing and future agents.
+* Open the existing account configuration directly from the vault and search by service, name, alias or account identity.
+* Preserve empty password fields and indicate existing saved passwords without fetching their values.
+* Refresh accounts while open and after returning to the app, retain disconnected accounts, and report loading failures instead of showing an empty vault.
+* Preserve the application ID, signing certificate and existing data. No server restart is required.
+
 ## 1.0.8
 
 * Correct the server database allowlists so the Tavily provider already offered in the app can be saved for search and page fetch.

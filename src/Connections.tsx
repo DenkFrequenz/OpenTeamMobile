@@ -150,7 +150,7 @@ function InstallPlugin({
     </Sheet>
   );
 }
-function Configure({
+export function Configure({
   connection,
   onClose,
   onDone,
@@ -222,6 +222,10 @@ function Configure({
                 ),
                 oauthCallbackMode: "server",
               });
+              setSecrets({});
+              const saved = await api().pluginConfiguration(connection.id);
+              setConfig(saved);
+              setValues(saved.values);
               onDone();
             });
           }}
@@ -258,6 +262,7 @@ function Configure({
                         : "text"
                   }
                   autoComplete="off"
+                  placeholder={f.secret && config.configuredSecrets.includes(f.key) ? t("Bereits gespeichert") : undefined}
                   value={String(
                     f.secret ? (secrets[f.key] ?? "") : (values[f.key] ?? ""),
                   )}

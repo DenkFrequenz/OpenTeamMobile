@@ -1128,5 +1128,9 @@
   "Die Sprachausgabe wurde unterbrochen. Bitte erneut starten.": "Speech playback was interrupted. Please start again.",
   "Die Sprachausgabe konnte nicht gestartet werden.": "Speech playback could not start.",
   "Die Sprachausgabe konnte nicht fortgesetzt werden.": "Speech playback could not resume.",
-  "Die Android Spracheinstellungen sind nicht verfügbar.": "Android speech settings are unavailable."
+  "Die Android Spracheinstellungen sind nicht verfügbar.": "Android speech settings are unavailable.",
+  "Manuell hinterlegte Passwörter, 2FA-Codes und Zahlungskarten werden verschlüsselt auf deinem Server gespeichert. Bereits eingerichtete Dienstkonten erscheinen hier ebenfalls und öffnen direkt ihre Kontoeinstellungen.": "Manually added passwords, two factor codes and payment cards are stored encrypted on your server. Saved service accounts also appear here and open their account settings directly.",
+  "Dienstkonten konnten nicht geladen werden: {error}": "Service accounts could not be loaded: {error}",
+  "Gespeichertes Dienstkonto": "Saved service account",
+  "Bereits gespeichert": "Already saved"
 }
