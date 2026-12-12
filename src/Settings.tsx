@@ -1,3 +1,5 @@
+import { ReadAloudSettings } from "./ReadAloud";
+import { Volume2 } from "lucide-react";
 import { LanguageSettings } from "./LanguageSettings";
 import { PrivacySettings } from "./PrivacySettings";
 import { t, locale, useLanguage } from "./locale";
@@ -284,6 +286,7 @@ export function Settings() {
       items: [
         { id: "designs", icon: Palette, label: t("Design & Effekte") },
         { id: "language", icon: Globe, label: t("Sprache") },
+        { id: "reading", icon: Volume2, label: t("Vorlesen") },
         { id: "notifications", icon: Bell, label: t("Benachrichtigungen") },
         { id: "time", icon: Clock3, label: t("Zeit & Routinen") },
       ],
@@ -345,6 +348,7 @@ export function Settings() {
           onClose={() => setPage("")}
         />
       ) : null}
+      {page === "reading" ? <ReadAloudSettings onClose={() => setPage("")} /> : null}
       {page === "language" ? (
         <LanguageSettings onClose={() => setPage("")} />
       ) : null}

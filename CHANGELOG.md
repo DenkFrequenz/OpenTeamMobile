@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.8
+
+* Correct the server database allowlists so the Tavily provider already offered in the app can be saved for search and page fetch.
+
+* Read text messages aloud with installed Android voices.
+* Pause and resume at the same playback position, stop playback, or switch to another message.
+* Preview voices and save the preferred voice and speaking speed.
+* Prefer a matching offline voice with high quality for automatic selection.
+* Pause on app switching or audio focus loss and stop when leaving a chat or starting a recording.
+* Read long messages in consecutive sections while preserving paragraphs and removing Markdown formatting.
+* Keep synthesis files in the private app cache and remove them after playback or cancellation. No server update is required.
+
 ## 1.0.7
 
 * Add a personal note after a chat or agent name, such as `Hannah (Email)`.

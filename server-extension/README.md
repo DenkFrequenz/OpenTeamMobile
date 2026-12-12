@@ -94,3 +94,8 @@ python3 -m unittest discover -s server-extension/native -p test_computer_lifecyc
 ## Mail delivery update
 
 The [mail delivery extension](mail-delivery/README.md) adds conversational draft approval, owner controlled standing permissions and HTML signatures with embedded images. Review remains enabled by default. It runs on the existing server and works with both editions of the Android client.
+## Database provider constraints
+
+The extension adds Tavily to both the search and page fetch catalogs. The database allowlists must include it too. `apply.py` now updates the three web provider constraints in `packages/db/prisma/sql/raw-schema.sql` along with the provider catalog. Apply the patched database schema using the documented upstream database deployment command before using the added provider.
+
+For an existing installation, the six statements returned by `web_provider_schema.constraint_statements` update only those three constraints. Run them in one transaction. They preserve configured providers and keys, retain the existing checks for invalid providers and malformed rows, and require no server restart. Do not remove the constraints or reset provider data.

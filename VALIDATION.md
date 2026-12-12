@@ -1,5 +1,17 @@
 # Validation
 
+## Release 1.0.8: message reading and Tavily configuration
+
+Public version **1.0.8**, Android version code **14**, retains its existing application ID and signing certificate. The private edition has a separate version series.
+
+All 79 public unit checks, TypeScript, the production build, Android unit checks, release lint and the signed APK build passed. Three browser scenarios cover message switching, pause, resume, stop, leaving the chat, saved voice and speed preferences, and the spoken preview. Layout checks cover all six designs, light and dark themes, large text, narrow screens and landscape. Browser speech is mocked for deterministic interface checks.
+
+The signed Android APK was also tested with the installed Google speech engine and a downloaded German voice in an isolated emulator. Actual synthesis produced a nonempty audio file. Playback position remained fixed while paused, advanced after resuming, paused on backgrounding, and remained stopped after cancellation during synthesis. An initial run correctly reported that the emulator had no German voice installed; the final run passed after installing the voice pack. The user's physical handset and every third party voice engine have not been tested. Voice quality depends on the selected installed voice; the app provides a preview and selection.
+
+The server extension now includes Tavily in all three database provider constraints, matching the existing client and server catalogs. Five schema tests passed. A live transactional validation accepted all 12 supported tool and provider combinations and rejected four invalid rows. The migration preserved stored provider settings and required no service restart. Tests used a synthetic key and rolled back provider writes; they do not constitute a Tavily account authentication check.
+
+The reading feature needs no server update. Existing installations affected by the Tavily save error need the [database constraint correction](server-extension/README.md#database-provider-constraints).
+
 ## Release 1.0.7: personal notes
 
 Public version **1.0.7**, Android version code **13**, keeps the existing application ID and signing identity. Personal notes are local display preferences, separate from agent names, messages and server data. No server update is required.

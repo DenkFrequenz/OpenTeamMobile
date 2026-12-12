@@ -7,6 +7,7 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+from web_provider_schema import include_tavily
 
 REVISION = "3318520cfe6559d9f50a25ba9841115cd6f26648"
 HERE = Path(__file__).resolve().parent
@@ -49,6 +50,8 @@ def prepare(root):
     if git("status", "--porcelain", "--untracked-files=all"):
         raise ValueError("Checkout is not clean. Use a separate, clean source checkout.")
     updates = {destination: (HERE / source).read_bytes() for source, destination in FILES.items()}
+    schema = "packages/db/prisma/sql/raw-schema.sql"
+    updates[schema] = include_tavily((root / schema).read_text()).encode()
 
     def replace(file, old, new):
         value = updates[file].decode() if file in updates else (root / file).read_text()

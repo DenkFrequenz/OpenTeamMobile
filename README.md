@@ -3,15 +3,17 @@
 </p>
 
 <h1 align="center">Open Team Mobile</h1>
-<p align="center"><strong>Your OpenTeam server, on Android.</strong><br>Version 1.0.7 · By DenkFrequenz</p>
+<p align="center"><strong>Your OpenTeam server, on Android.</strong><br>Version 1.0.8 · By DenkFrequenz</p>
 <p align="center">
-  <a href="https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.7">Download APK</a> ·
+  <a href="https://github.com/DenkFrequenz/OpenTeamMobile/releases/tag/v1.0.8">Download APK</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="#getting-started">Get started</a> ·
   <a href="https://github.com/DenkFrequenz/OpenTeamMobile/issues">Help and feedback</a>
 </p>
 
 An independent, open source Android app for your own OpenTeam server. Bring your conversations, agents, groups, tasks and computer view together in one mobile workspace.
+
+Use the speaker button beside a message to hear it read aloud. Pause, resume or stop beside that message. Under **Settings > Read aloud**, preview an installed Android voice and choose its speaking speed. Playback stops when leaving a chat and pauses when switching apps. Offline voices are preferred automatically; selected online voices connect to their speech provider. Message text is not rewritten or sent to agents for playback.
 
 Tested server: **OpenTeam 0.0.21 with API protocol 2** and the included server extensions. See the [validation report](VALIDATION.md) for the integration test baseline.
 

@@ -1,3 +1,4 @@
+import { stopReading } from "./read-aloud";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, LoaderCircle, Pause, Play, Trash2 } from "lucide-react";
 import { createVoiceDraft, discardVoiceDraft, enqueueVoice } from "./store";
@@ -48,6 +49,7 @@ export function VoiceRecorder({ channelId, existing, replyTo, onClose }: {
         const entry = await createVoiceDraft(channelId, replyTo);
         draft.current = entry;
         if (!mounted.current) return;
+        await stopReading();
         await startVoiceAudio(entry.id);
         if (!mounted.current) { await finishVoiceAudio(entry.id); return; }
         started.current = performance.now();

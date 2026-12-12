@@ -1,4 +1,5 @@
 import { t, locale } from "./locale";
+import { ReadAloudActions } from "./ReadAloud";
 import { RichCards } from "./RichCards";
 import { projectRichMessage } from "../vendor/packages/product-core/src/rich-messages";
 import { markdownToPlainText } from "../vendor/packages/contracts/src/message-preview";
@@ -281,6 +282,7 @@ export function Message({
         </div>
       </div>
       <div className="message-actions">
+        <ReadAloudActions messageId={message.channelId + ":" + message.id} text={[content, isQuestion ? question.widget.prompt : ""].filter(Boolean).join("\n\n")} />
         <IconButton
           label={t("Auf Nachricht antworten")}
           onClick={() =>

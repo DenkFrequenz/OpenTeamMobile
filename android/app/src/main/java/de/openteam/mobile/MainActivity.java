@@ -16,7 +16,7 @@ public class MainActivity extends BridgeActivity {
 
     static volatile boolean foreground;
     private Intent incoming;
-    @Override public void onCreate(Bundle state){registerPlugin(OpenTeamMobilePlugin.class);super.onCreate(state);WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);receive(getIntent());
+    @Override public void onCreate(Bundle state){registerPlugin(OpenTeamMobilePlugin.class);registerPlugin(ReadAloudPlugin.class);super.onCreate(state);WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);receive(getIntent());
         // Capacitor SystemBars handles keyboard/safe-area insets, including older WebViews.
         FileCleanup.clean(this);
     }

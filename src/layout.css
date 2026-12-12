@@ -1857,3 +1857,7 @@
 }
 .personal-remark-privacy svg { flex: 0 0 18px; margin-top: 2px; }
 .personal-remark-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+.message-actions { flex-wrap: wrap; }
+.message-actions .reading-active { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.reading-error { flex-basis: 100%; padding: 8px; font-size: .85rem; overflow-wrap: anywhere; }
